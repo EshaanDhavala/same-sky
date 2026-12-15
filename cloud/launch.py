@@ -3,7 +3,8 @@
     python cloud/launch.py push JOB.json     play games: JOB.json names the model, setups, boards and repeats
     python cloud/launch.py train JOB.json    fine-tune on human games: JOB.json names the model and settings
     python cloud/launch.py status
-    python cloud/launch.py pull TAG          bring games back into data/runs/TAG
+    python cloud/launch.py pull TAG [SLOT]   bring games back into data/runs/TAG
+    (Put "slot": "-2" in a games job to run it next to another one.)
     python cloud/launch.py pull-train TAG    bring the training log and adapter back into data/models/TAG
 """
 import json
@@ -70,14 +71,18 @@ def send(names: tuple[str, str], job: dict, fill, code: str, kernel_sources=()) 
 
 
 def push(job_path: str) -> None:
-    from samesky.boards import load_human_games
+    from samesky.boards import generate_board, load_human_games
 
     job = json.loads(Path(job_path).read_text())
-    first, last = job.pop("dev_boards")
-    # Boards only. Whether people won is never sent, so a player cannot see the answer.
-    job["boards"] = [g.board.to_json() for g in load_human_games("dev")[first:last]]
+    if "generated" in job:  # our own boards, safe to show on the public site
+        boards = [generate_board(seed, 4 + seed % 3) for seed in range(*job.pop("generated"))]
+    else:
+        # Boards only. Whether people won is never sent, so a player cannot see the answer.
+        boards = [g.board for g in load_human_games("dev")[slice(*job.pop("dev_boards"))]]
+    job["boards"] = [b.to_json() for b in boards]
     source = ROOT / "src" / "samesky"
-    send(GAMES, job, lambda d: shutil.copytree(source, d / "samesky", ignore=shutil.ignore_patterns("__pycache__")),
+    names = tuple(name + job.get("slot", "") for name in GAMES)
+    send(names, job, lambda d: shutil.copytree(source, d / "samesky", ignore=shutil.ignore_patterns("__pycache__")),
          (ROOT / "cloud" / "job.py").read_text(), [TRAIN[1]] if job.get("trained") else [])
 
 
@@ -90,9 +95,9 @@ def train(job_path: str) -> None:
     send(TRAIN, json.loads(Path(job_path).read_text()), fill, START_TRAINING)
 
 
-def pull(tag: str) -> None:
+def pull(tag: str, slot: str = "") -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        kaggle("kernels", "output", f"{user()}/{GAMES[1]}", "-p", tmp)
+        kaggle("kernels", "output", f"{user()}/{GAMES[1]}{slot}", "-p", tmp)
         out = ROOT / "data" / "runs" / tag
         out.mkdir(parents=True, exist_ok=True)
         found: dict[str, list[str]] = {}
@@ -115,7 +120,7 @@ def pull_train(tag: str) -> None:
 if __name__ == "__main__":
     action, *rest = sys.argv[1:]
     if action == "status":
-        for kernel in (GAMES[1], TRAIN[1]):
+        for kernel in (GAMES[1], GAMES[1] + "-2", TRAIN[1]):
             print(kaggle("kernels", "status", f"{user()}/{kernel}", check=False).strip())
     else:
         {"push": push, "train": train, "pull": pull, "pull-train": pull_train}[action](*rest)
