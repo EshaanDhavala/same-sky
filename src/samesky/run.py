@@ -11,7 +11,7 @@ import httpx
 
 from .budget import Budget, OverBudget
 from .game import play
-from .players import PROMPT_VERSION, ClaudePlayer, LocalPlayer, Setup
+from .players import PROMPT_VERSION, ClaudePlayer, LocalPlayer, Setup, TunedPlayer
 
 RUNS = Path(os.environ.get("SAMESKY_RUNS") or Path(__file__).resolve().parents[2] / "data" / "runs")
 
@@ -46,7 +46,7 @@ async def _run(setup: Setup, boards, repeats: int, budget: Budget, out: Path, pa
                         if setup.model.startswith("claude-"):
                             player = ClaudePlayer(client, budget, setup)
                         else:
-                            player = LocalPlayer(client, setup)
+                            player = (TunedPlayer if setup.tuned else LocalPlayer)(client, setup)
                         game = await play(board, (player, player), setup.eyes, seed)
                     except OverBudget:
                         over = True

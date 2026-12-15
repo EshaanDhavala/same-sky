@@ -1,6 +1,7 @@
 """Players. Each one sees only its own view and the chat, and either talks or picks a dot."""
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 
 import httpx
@@ -39,7 +40,7 @@ Chat so far:
 FIELDS = {
     "thought": {"type": "string", "description": "Private. One short sentence: did you both see the same dot yet?"},
     "move": {"type": "string", "description": "talk to send a message, pick to choose your dot and finish."},
-    "message": {"type": "string", "description": "Your chat message. Empty if you pick."},
+    "message": {"type": "string", "description": "Your chat message. If you pick, say in words which dot you are picking."},
     "pick": {"type": "integer", "description": "The number of the dot you pick. 0 if you talk."},
 }
 
@@ -48,16 +49,19 @@ OPEN = "You go first. Describe one of your dots and ask if your partner has it."
 REPLY = """Reply to your partner with one message. Say whether you see the dot they described. If you \
 don't, say so and describe one of yours instead. Nobody can pick yet."""
 
-NEXT = """Your turn. Have you both said you see the same dot? If yes, pick it. If not, or if anyone said \
-no, send another message and keep looking."""
+NEXT = """Your turn. Have you both said you see the same dot? If yes, pick it and tell them which \
+one. If not, or if anyone said no, send another message and keep looking."""
 
 BLOCKED = """Your last message was not sent because it quoted a dot number or coordinates: "{said}"
 Say it again using only size, shade and where it sits, like "a small black one near the top left".
 
 """
 
+TUNED = """Two people each see a circle with 7 dots. The circles overlap, so some dots are in both. They chat to \
+find a dot they both have, then each picks one. They win if they pick the same dot."""
+
 # Saved with every game, so results from different wordings never get mixed up.
-PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + OPEN + REPLY + NEXT + BLOCKED + json.dumps(FIELDS)).encode()).hexdigest()[:8]
+PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + OPEN + REPLY + NEXT + BLOCKED + TUNED + json.dumps(FIELDS)).encode()).hexdigest()[:8]
 
 
 @dataclass(frozen=True)
@@ -70,6 +74,7 @@ class Setup:
     thinking: bool = True
     human_style: bool = False
     eyes: Eyes = field(default_factory=Eyes)
+    tuned: bool = False  # trained on human games, so it uses their plain chat format
     memory: int | None = None  # how many recent chat lines the player remembers
 
 
@@ -107,8 +112,7 @@ def reply_schema(chat, must_pick: bool, max_length: int | None = None, thought: 
 
 def read_reply(text: str) -> dict:
     reply = json.loads(text)
-    talk = reply["move"] == "talk"
-    return reply | {"message": reply["message"] if talk else "", "pick": 0 if talk else reply["pick"]}
+    return reply | {"pick": 0 if reply["move"] == "talk" else reply["pick"]}
 
 
 class ClaudePlayer:
@@ -165,3 +169,44 @@ class LocalPlayer:
         if choice["finish_reason"] != "stop":
             raise RuntimeError(f"stopped early: {choice['finish_reason']}")
         return read_reply(choice["message"]["content"])
+
+
+def dialogue(view: str, chat: list[tuple[int, str]], me: int) -> list[dict]:
+    """The chat as one player lives it. Models trained on human games read and write exactly this."""
+    out = [{"role": "system", "content": TUNED}, {"role": "user", "content": f"You see:\n{view}\n\nChat:"}]
+    if not chat or chat[0][0] == me:
+        out[1]["content"] += "\n(you go first)"
+    for p, text in chat:
+        role = "assistant" if p == me else "user"
+        if out[-1]["role"] == role:
+            out[-1]["content"] += "\n" + text
+        else:
+            out.append({"role": role, "content": text})
+    return out
+
+
+def write_act(message: str, pick: int) -> str:
+    return "\n".join(part for part in (message, f"pick {pick}" if pick else "") if part)
+
+
+def read_act(text: str) -> dict:
+    *lines, last = text.strip().split("\n")
+    if found := re.fullmatch(r"pick ([1-7])", last.strip()):
+        return {"message": "\n".join(lines), "pick": int(found[1])}
+    return {"message": text.strip(), "pick": 0}
+
+
+class TunedPlayer:
+    """A model trained on human games. It has no rules prompt and no private thoughts: it just plays like the data."""
+
+    def __init__(self, client: httpx.AsyncClient, setup: Setup):
+        self.client, self.setup = client, setup
+
+    async def act(self, view, chat, me, must_pick, blocked="") -> dict:
+        body = {"model": self.setup.model, "messages": dialogue(view, chat, me), "temperature": 1.0,
+                "max_tokens": 150, "chat_template_kwargs": {"enable_thinking": False}}
+        if must_pick:
+            body["structured_outputs"] = {"regex": "pick [1-7]"}
+        reply = await self.client.post("/v1/chat/completions", json=body)
+        reply.raise_for_status()
+        return read_act(reply.json()["choices"][0]["message"]["content"])

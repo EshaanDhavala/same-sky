@@ -1,8 +1,10 @@
-"""Send games to Kaggle and bring the transcripts back. Uploads are private.
+"""Send work to Kaggle's free GPUs and bring the results back. Every upload is private.
 
-    python cloud/launch.py push JOB.json     JOB.json names the model, setups, boards and repeats
+    python cloud/launch.py push JOB.json     play games: JOB.json names the model, setups, boards and repeats
+    python cloud/launch.py train JOB.json    fine-tune on human games: JOB.json names the model and settings
     python cloud/launch.py status
-    python cloud/launch.py pull TAG
+    python cloud/launch.py pull TAG          bring games back into data/runs/TAG
+    python cloud/launch.py pull-train TAG    bring the training log and adapter back into data/models/TAG
 """
 import json
 import shutil
@@ -14,6 +16,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KAGGLE = str(Path(sys.executable).parent / "kaggle")
+GAMES, TRAIN = ("same-sky-job", "same-sky-games"), ("same-sky-train-job", "same-sky-train")
+START_TRAINING = """
+import subprocess, sys
+from pathlib import Path
+trainer = next(Path("/kaggle/input").rglob("train.py"))
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers", "peft", "accelerate"], check=True)
+sys.exit(subprocess.run([sys.executable, "-m", "torch.distributed.run", "--nproc_per_node=2", str(trainer)]).returncode)
+"""
 
 
 def kaggle(*args, check=True) -> str:
@@ -28,6 +38,37 @@ def user() -> str:
     return next(line.split(":", 1)[1].strip() for line in lines if "username" in line)
 
 
+def send(names: tuple[str, str], job: dict, fill, code: str, kernel_sources=()) -> None:
+    """Upload a private dataset, wait until Kaggle has it, then start a private script that reads it."""
+    dataset, kernel_name = names
+    me = user()
+    with tempfile.TemporaryDirectory() as tmp:
+        data, kernel = Path(tmp, "data"), Path(tmp, "kernel")
+        data.mkdir()
+        kernel.mkdir()
+        fill(data)
+        (data / "job.json").write_text(json.dumps(job))
+        (data / "dataset-metadata.json").write_text(json.dumps(
+            {"title": dataset, "id": f"{me}/{dataset}", "licenses": [{"name": "other"}]}))
+        state = kaggle("datasets", "status", f"{me}/{dataset}", check=False)
+        if "ready" in state:
+            print(kaggle("datasets", "version", "-p", str(data), "-m", job["tag"], "--dir-mode", "zip"))
+        else:
+            print(kaggle("datasets", "create", "-p", str(data), "--dir-mode", "zip"))
+        (kernel / "main.py").write_text(code)
+        (kernel / "kernel-metadata.json").write_text(json.dumps({
+            "id": f"{me}/{kernel_name}", "title": kernel_name, "code_file": "main.py",
+            "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
+            "enable_internet": True, "dataset_sources": [f"{me}/{dataset}"],
+            "competition_sources": [], "kernel_sources": [f"{me}/{k}" for k in kernel_sources]}))
+        time.sleep(20)
+        for _ in range(60):  # the script must not start before the upload is ready
+            if "ready" in kaggle("datasets", "status", f"{me}/{dataset}", check=False):
+                break
+            time.sleep(5)
+        print(kaggle("kernels", "push", "-p", str(kernel), "--accelerator", "NvidiaTeslaT4"))
+
+
 def push(job_path: str) -> None:
     from samesky.boards import load_human_games
 
@@ -35,34 +76,23 @@ def push(job_path: str) -> None:
     first, last = job.pop("dev_boards")
     # Boards only. Whether people won is never sent, so a player cannot see the answer.
     job["boards"] = [g.board.to_json() for g in load_human_games("dev")[first:last]]
-    with tempfile.TemporaryDirectory() as tmp:
-        data, kernel = Path(tmp, "data"), Path(tmp, "kernel")
-        shutil.copytree(ROOT / "src" / "samesky", data / "samesky", ignore=shutil.ignore_patterns("__pycache__"))
-        (data / "job.json").write_text(json.dumps(job))
-        (data / "dataset-metadata.json").write_text(json.dumps(
-            {"title": "same-sky-job", "id": f"{user()}/same-sky-job", "licenses": [{"name": "other"}]}))
-        if "403" in (made := kaggle("datasets", "status", f"{user()}/same-sky-job", check=False)) or "404" in made:
-            print(kaggle("datasets", "create", "-p", str(data), "--dir-mode", "zip"))
-        else:
-            print(kaggle("datasets", "version", "-p", str(data), "-m", job["tag"], "--dir-mode", "zip"))
-        kernel.mkdir()
-        shutil.copy(ROOT / "cloud" / "job.py", kernel / "job.py")
-        (kernel / "kernel-metadata.json").write_text(json.dumps({
-            "id": f"{user()}/same-sky-games", "title": "same-sky-games", "code_file": "job.py",
-            "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
-            "enable_internet": True, "dataset_sources": [f"{user()}/same-sky-job"],
-            "competition_sources": [], "kernel_sources": []}))
-        for _ in range(60):  # the kernel must not start before the upload is ready
-            if "ready" in kaggle("datasets", "status", f"{user()}/same-sky-job", check=False):
-                break
-            time.sleep(5)
-        time.sleep(20)
-        print(kaggle("kernels", "push", "-p", str(kernel), "--accelerator", "NvidiaTeslaT4"))
+    source = ROOT / "src" / "samesky"
+    send(GAMES, job, lambda d: shutil.copytree(source, d / "samesky", ignore=shutil.ignore_patterns("__pycache__")),
+         (ROOT / "cloud" / "job.py").read_text(), [TRAIN[1]] if job.get("trained") else [])
+
+
+def train(job_path: str) -> None:
+    def fill(data: Path) -> None:
+        for name in ("train", "valid"):
+            shutil.copy(ROOT / "data" / "training" / f"{name}.jsonl", data)
+        shutil.copy(ROOT / "cloud" / "train.py", data)
+
+    send(TRAIN, json.loads(Path(job_path).read_text()), fill, START_TRAINING)
 
 
 def pull(tag: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        kaggle("kernels", "output", f"{user()}/same-sky-games", "-p", tmp)
+        kaggle("kernels", "output", f"{user()}/{GAMES[1]}", "-p", tmp)
         out = ROOT / "data" / "runs" / tag
         out.mkdir(parents=True, exist_ok=True)
         found: dict[str, list[str]] = {}
@@ -76,11 +106,16 @@ def pull(tag: str) -> None:
             print("no games in the output yet")
 
 
+def pull_train(tag: str) -> None:
+    out = ROOT / "data" / "models" / tag
+    out.mkdir(parents=True, exist_ok=True)
+    print(kaggle("kernels", "output", f"{user()}/{TRAIN[1]}", "-p", str(out), "--file-pattern", "(adapter|log)"))
+
+
 if __name__ == "__main__":
-    action = sys.argv[1]
-    if action == "push":
-        push(sys.argv[2])
-    elif action == "pull":
-        pull(sys.argv[2])
+    action, *rest = sys.argv[1:]
+    if action == "status":
+        for kernel in (GAMES[1], TRAIN[1]):
+            print(kaggle("kernels", "status", f"{user()}/{kernel}", check=False).strip())
     else:
-        print(kaggle("kernels", "status", f"{user()}/same-sky-games", check=False))
+        {"push": push, "train": train, "pull": pull, "pull-train": pull_train}[action](*rest)

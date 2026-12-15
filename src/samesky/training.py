@@ -1,50 +1,51 @@
-"""Turn human games into fine-tuning examples: what this person saw, then what they said or picked."""
+"""Turn human games into training chats: what one person saw, what their partner said, what they said and picked."""
 import json
 import random
 from pathlib import Path
 
 from .boards import HumanGame, load_human_games
 from .perception import Eyes, describe
-from .players import Setup, prompt
+from .players import dialogue, write_act
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "training"
 
 
-def turns(game: HumanGame) -> list[tuple[int, str, str]]:
-    """Human chat as alternating turns. Back-to-back messages are joined. Chat after the first pick is dropped,
-    because our game ends there."""
-    out: list[tuple[int, str, str]] = []
+def acts(game: HumanGame) -> list[tuple[int, str, int]]:
+    """Human play as (player, message, pick) turns, the same shape our game uses. Back-to-back messages are
+    joined, and chat after the first pick is dropped, because our game ends there."""
+    out: list[tuple[int, str, int]] = []
     for e in game.events:
+        me, (last, said, picked) = e["player"], out[-1] if out else (None, "", 0)
         if e["action"] == "select":
-            out.append((e["player"], "select", e["data"]))
-        elif any(kind == "select" for _, kind, _ in out):
+            pick = next(i for i, d in enumerate(game.board.views[me], 1) if d.id == e["data"])
+            if last == me and not picked:
+                out[-1] = (me, said, pick)
+            else:
+                out.append((me, "", pick))
+        elif any(p for _, _, p in out):
             continue
-        elif out and out[-1][0] == e["player"]:
-            out[-1] = (e["player"], "message", out[-1][2].rstrip() + "\n" + e["data"].strip())
+        elif last == me:
+            out[-1] = (me, said + "\n" + e["data"].strip(), 0)
         else:
-            out.append((e["player"], "message", e["data"].strip()))
+            out.append((me, e["data"].strip(), 0))
     return out
 
 
 def examples(game: HumanGame, eyes: Eyes = Eyes()) -> list[dict]:
+    """One chat per person, ending with their pick."""
     rng = random.Random(f"train:{game.board.id}")
-    views = [describe(v, eyes, rng) for v in game.board.views]
-    setup, chat, rows, picked = Setup("human"), [], [], False
-    for me, kind, data in turns(game):
-        system, user = prompt(setup, views[me], chat, me, must_pick=picked)
-        if kind == "select":
-            number = next(i for i, d in enumerate(game.board.views[me], 1) if d.id == data)
-            reply = {"move": "pick", "message": "", "pick": number}
-            chat.append((me, "(picked a dot)"))
-            picked = True
-        else:
-            reply = {"move": "talk", "message": data, "pick": 0}
-            chat.append((me, data))
-        rows.append({"messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-            {"role": "assistant", "content": json.dumps(reply, ensure_ascii=False)},
-        ]})
+    views, rows = [describe(v, eyes, rng) for v in game.board.views], []
+    for me in (0, 1):
+        chat: list[tuple[int, str]] = []
+        for who, message, pick in acts(game):
+            if who == me and pick:
+                chat.append((me, write_act(message, pick)))
+                break
+            if message:
+                chat.append((who, message))
+            if pick:
+                chat.append((who, "(picked a dot)"))
+        rows.append({"messages": dialogue(views[me], chat, me)})
     return rows
 
 
@@ -56,7 +57,7 @@ def main() -> None:
         rows = [r for g in part for r in examples(g)]
         (OUT / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         lost = sum(not g.won for g in part) / len(part)
-        print(f"{name}: {len(part)} games ({lost:.0%} lost), {len(rows)} examples")
+        print(f"{name}: {len(part)} games ({lost:.0%} lost), {len(rows)} chats")
 
 
 if __name__ == "__main__":

@@ -24,20 +24,23 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
         act = await players[me].act(views[me], chat, me, must_pick, blocked)
         pick, message = act["pick"], act["message"].strip()
         # In 6,732 of 6,759 human games both people spoke before anyone picked.
-        if pick and (len({p for p, _ in chat}) == 2 or must_pick):
-            picks[me] = board.views[me][pick - 1].id
-            events.append({"player": me, "action": "select", "data": picks[me], "thought": act.get("thought", "")})
-            chat.append((me, "(picked a dot)"))
-        elif PRIVATE.search(message) and not must_pick:
+        can_pick = must_pick or len({p for p, _ in chat}) == 2
+        if must_pick:
+            message = ""  # out of messages, or nobody is left to read it
+        if PRIVATE.search(message):
             leaks, blocked = leaks + 1, message
             if leaks >= 6:
                 break
             continue
-        elif message and not must_pick:
+        if message:
             chat.append((me, message))
             events.append({"player": me, "action": "message", "data": message, "thought": act.get("thought", "")})
             talked += 1
-        else:
+        if pick and can_pick:  # people usually say which one they are picking as they pick it
+            picks[me] = board.views[me][pick - 1].id
+            events.append({"player": me, "action": "select", "data": picks[me], "thought": act.get("thought", "")})
+            chat.append((me, "(picked a dot)"))
+        elif not message:
             bad += 1
             if bad >= 4:
                 break

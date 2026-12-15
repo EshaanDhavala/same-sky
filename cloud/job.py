@@ -19,8 +19,10 @@ for gpu in range(2):
     servers.append(subprocess.Popen(
         [sys.executable, "-m", "vllm.entrypoints.openai.api_server", "--model", job["hf_model"],
          "--served-model-name", job["model"], "--port", str(8100 + gpu), "--dtype", "half",
-         "--max-model-len", "4096", "--gpu-memory-utilization", "0.9", "--max-num-seqs", "48",
-         "--enable-prefix-caching", *job.get("server_args", [])],
+         "--max-model-len", "8192", "--gpu-memory-utilization", "0.9", "--max-num-seqs", "48",
+         "--enable-prefix-caching", "--reasoning-parser", "qwen3",
+         # Without this, small models sometimes fill the whole reply with blank space.
+         "--structured-outputs-config", '{"backend": "xgrammar", "disable_any_whitespace": true}', *job.get("server_args", [])],
         env=os.environ | {"CUDA_VISIBLE_DEVICES": str(gpu)}, stdout=log, stderr=subprocess.STDOUT))
 
 start = time.time()

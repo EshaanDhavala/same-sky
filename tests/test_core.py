@@ -66,6 +66,15 @@ def test_partner_must_pick_after_the_other_has_picked():
     assert [s[2] for s in a.seen + b.seen].count(True) == 1
 
 
+def test_a_player_can_say_which_dot_while_picking_it():
+    x = sorted(BOARD.shared)[0]
+    both = [say("a"), {"message": "the big one, ok", "pick": slot(0, x)}], [say("b"), pick(slot(1, x))]
+    a, b = (Script(*acts, pick(slot(p, x))) for p, acts in enumerate(both))
+    game = go(a, b)
+    said = [e["data"] for e in game["events"] if e["action"] == "message"]
+    assert game["won"] and (said == ["b", "a"] or said[-1] == "the big one, ok")
+
+
 def test_message_limit_forces_a_pick():
     x = sorted(BOARD.shared)[0]
     a, b = (Script(say("hi"), say("hi"), pick(slot(p, x))) for p in (0, 1))
@@ -154,7 +163,7 @@ def test_reply_format_only_offers_legal_moves():
 
 def test_the_move_decides_even_if_both_fields_are_filled():
     assert read_reply('{"move": "talk", "message": "no, try another", "pick": 4}')["pick"] == 0
-    assert read_reply('{"move": "pick", "message": "ok", "pick": 4}') == {"move": "pick", "message": "", "pick": 4}
+    assert read_reply('{"move": "pick", "message": "ok", "pick": 4}') == {"move": "pick", "message": "ok", "pick": 4}
 
 
 def test_boards_survive_saving():
