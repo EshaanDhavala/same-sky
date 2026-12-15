@@ -1,9 +1,10 @@
 # Same Sky
 
 AI pairs play a co-op puzzle so we can predict which puzzles human pairs will fail.
-Read `docs/PLAN.md` before starting work. This file is only a map.
+Start with `docs/STATUS.md` (where we are and what is next), then `docs/PLAN.md`. This file is only a map.
 
 ## Where things are
+- `docs/STATUS.md`: current state, running jobs, next steps. Update it at the end of every session.
 - `docs/PLAN.md`: goal, phases, pass/fail gates, budget
 - `docs/DECISIONS.md`: what we chose and why. Add an entry for every real choice.
 - `docs/FINDINGS.md`: numbers we have measured, and how to rerun them
@@ -12,6 +13,7 @@ Read `docs/PLAN.md` before starting work. This file is only a map.
 
 - `src/samesky/`: boards, perception, players, game loop, budget, scoring, runner
 - `experiments/NNN-name/`: one folder per experiment, with its question, script and result
+- `cloud/`: plays games and trains models on Kaggle's free GPUs (`cloud/launch.py` explains its commands)
 - `web/`: the replay viewer (plain HTML, CSS and JS)
 
 Setup: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`. Test: `.venv/bin/pytest`.
@@ -25,3 +27,7 @@ Local model: `llama-server -m data/models/qwen3.5-4B.gguf --port 8099 -c 24576 -
 - Report misses as plainly as wins. No number goes in the README without a script behind it.
 - Do not redistribute the PhotoBook or OneCommon data. Neither repo lists a license.
 - No names or contact details from human players, anywhere.
+
+## Working with the owner
+New to AI and builds by prompting, so use plain words, explain terms, and lead with the result. Keep updates short.
+Commit and push small finished steps, with short human commit messages.
