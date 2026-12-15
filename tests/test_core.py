@@ -1,0 +1,128 @@
+import asyncio
+import random
+
+import numpy as np
+import pytest
+
+from samesky.boards import CENTER, RADIUS, Board, Dot, generate_board, load_human_games, split_of
+from samesky.budget import Budget, OverBudget
+from samesky.game import play
+from samesky.perception import Eyes, describe
+from samesky.players import Setup, prompt
+from samesky.score import auc, features, paired_gain
+
+
+class Script:
+    """A player that follows a fixed list of actions and records what it was shown."""
+
+    def __init__(self, *acts):
+        self.acts, self.seen = list(acts), []
+
+    async def act(self, view, chat, me, must_pick):
+        self.seen.append((view, list(chat), must_pick))
+        return self.acts.pop(0)
+
+
+def say(m):
+    return {"message": m, "pick": 0}
+
+
+def pick(n):
+    return {"message": "", "pick": n}
+
+
+BOARD = generate_board(1, 5)
+
+
+def go(a, b, **kw):
+    return asyncio.run(play(BOARD, (a, b), Eyes(), 0, **kw))
+
+
+def slot(player, dot):
+    return next(i for i, d in enumerate(BOARD.views[player], 1) if d.id == dot)
+
+
+def test_same_dot_wins_and_different_dot_loses():
+    x, y = sorted(BOARD.shared)[:2]
+    win = go(Script(say("a"), pick(slot(0, x))), Script(say("b"), pick(slot(1, x))))
+    lose = go(Script(say("a"), pick(slot(0, x))), Script(say("b"), pick(slot(1, y))))
+    assert win["won"] and win["picks"] == [x, x]
+    assert lose["finished"] and not lose["won"]
+
+
+def test_nobody_can_pick_before_anyone_talks():
+    x = sorted(BOARD.shared)[0]
+    early = lambda p: Script(pick(1), pick(1), pick(1), pick(1), pick(slot(p, x)))
+    game = go(early(0), early(1))
+    assert not game["finished"] and not game["won"]
+
+
+def test_partner_must_pick_after_the_other_has_picked():
+    x = sorted(BOARD.shared)[0]
+    a = Script(say("a"), pick(slot(0, x)), pick(slot(0, x)))
+    b = Script(say("b"), pick(slot(1, x)), pick(slot(1, x)))
+    go(a, b)
+    assert [s[2] for s in a.seen + b.seen].count(True) == 1
+
+
+def test_message_limit_forces_a_pick():
+    x = sorted(BOARD.shared)[0]
+    a, b = (Script(say("hi"), say("hi"), pick(slot(p, x))) for p in (0, 1))
+    game = go(a, b, max_messages=4)
+    assert game["messages"] == 4 and game["won"]
+
+
+def test_players_never_see_the_partner_view_or_dot_ids():
+    x = sorted(BOARD.shared)[0]
+    a, b = Script(say("a"), pick(slot(0, x))), Script(say("b"), pick(slot(1, x)))
+    go(a, b)
+    assert a.seen[0][0] != b.seen[0][0]
+    system, user = prompt(Setup("t"), a.seen[0][0], [(0, "hi")], 1, False)
+    assert b.seen[0][0] not in system + user and "Partner: hi" in user
+
+
+def test_description_hides_exact_size_and_shade():
+    text = describe((Dot("1", CENTER, CENTER - RADIUS, 13, 187),), Eyes(), random.Random(0))
+    assert text == "[1] very large, light gray, at (+0, +100)"
+
+
+def test_blurry_eyes_can_make_one_dot_look_different_to_each_player():
+    dot, rng = (Dot("1", 200, 200, 10, 115),), random.Random(0)
+    assert len({describe(dot, Eyes(size_noise=1.5, shade_noise=25), rng) for _ in range(30)}) > 1
+
+
+@pytest.mark.parametrize("n", [4, 5, 6])
+def test_generated_boards_are_valid(n):
+    for seed in range(15):
+        b = generate_board(seed, n)
+        assert b == generate_board(seed, n) and len(b.shared) == n
+        va, vb = ({d.id: d for d in v} for v in b.views)
+        assert len(va) == len(vb) == 7
+        assert len({(va[i].x - vb[i].x, va[i].y - vb[i].y) for i in b.shared}) == 1
+        assert all((va[i].size, va[i].shade) == (vb[i].size, vb[i].shade) for i in b.shared)
+        for v in b.views:
+            assert all((d.x - CENTER) ** 2 + (d.y - CENTER) ** 2 <= RADIUS**2 for d in v)
+
+
+def test_budget_stops_spending():
+    b = Budget(0.001)
+    b.check()
+    b.add("claude-haiku-5-5", 10_000, 0)
+    assert b.spent == pytest.approx(0.001)
+    with pytest.raises(OverBudget):
+        b.check()
+
+
+def test_test_split_is_locked(monkeypatch):
+    monkeypatch.delenv("SAMESKY_OPEN_TEST", raising=False)
+    with pytest.raises(PermissionError):
+        load_human_games("test")
+    assert split_of("S_abc") == split_of("S_abc")
+
+
+def test_scoring():
+    failed = np.array([0, 0, 1, 1] * 20)
+    assert auc(failed, failed) == 1.0
+    gain, low, high = paired_gain(failed, failed, np.tile([0, 1, 0, 1], 20), reps=200)
+    assert gain == pytest.approx(0.5) and low > 0.3 and high < 0.7
+    assert len(features(BOARD)) == 6

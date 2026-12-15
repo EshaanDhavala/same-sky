@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/samesky/__init__.py
+src/samesky/boards.py
+src/samesky/budget.py
+src/samesky/game.py
+src/samesky/perception.py
+src/samesky/players.py
+src/samesky/run.py
+src/samesky/score.py
+src/samesky.egg-info/PKG-INFO
+src/samesky.egg-info/SOURCES.txt
+src/samesky.egg-info/dependency_links.txt
+src/samesky.egg-info/requires.txt
+src/samesky.egg-info/top_level.txt
+tests/test_core.py

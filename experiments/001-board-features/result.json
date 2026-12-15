@@ -1,0 +1,11 @@
+{
+  "train_boards": 4514,
+  "dev_boards": 774,
+  "dev_fail_rate": 0.222,
+  "auc_shared_count_only": 0.632,
+  "auc_all_features": 0.641,
+  "auc_all_features_95": [
+    0.596,
+    0.683
+  ]
+}
