@@ -74,13 +74,13 @@ def load_human_games(split: str) -> list[HumanGame]:
     return sorted(games, key=lambda g: hashlib.sha256(g.board.id.encode()).hexdigest())
 
 
-def generate_board(seed: int, n_shared: int, n_dots: int = 7, min_gap: int = 28) -> Board:
+def generate_board(seed: int, n_shared: int, n_dots: int = 7, min_gap: int = 31) -> Board:
     """Make a new board the way OneCommon does: one big sky, two shifted circular views."""
     rng = random.Random(f"same-sky-board:{seed}:{n_shared}")
     while True:
         angle_x, angle_y = rng.uniform(-1, 1), rng.uniform(-1, 1)
         norm = max((angle_x**2 + angle_y**2) ** 0.5, 1e-6)
-        shift = rng.uniform(60, 190)
+        shift = rng.uniform(35, 210)
         sx, sy = round(angle_x / norm * shift), round(angle_y / norm * shift)
         stars: list[tuple[int, int]] = []
         for _ in range(700):
@@ -98,7 +98,7 @@ def generate_board(seed: int, n_shared: int, n_dots: int = 7, min_gap: int = 28)
         extra = n_dots - n_shared
         if min(len(both) - n_shared, len(only_a) - extra, len(only_b) - extra) < 0:
             continue
-        look = lambda: (min(13, max(7, round(rng.gauss(10, 1.6)))), rng.randint(53, 203))
+        look = lambda: (round(rng.uniform(7, 13)), rng.randint(53, 203))
         chosen = [(s, look()) for s in both[:n_shared]]
         a = chosen + [(s, look()) for s in only_a[:extra]]
         b = chosen + [(s, look()) for s in only_b[:extra]]

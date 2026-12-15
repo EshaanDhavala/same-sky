@@ -6,6 +6,7 @@ from .boards import Board
 from .perception import Eyes, describe
 
 MAX_MESSAGES = 16
+PRIVATE = re.compile(r"\[\d\]|\bdot #?\d\b|[(,]\s*[-+]?\d{1,3}\s*[,)]|[-+]\d{2}")  # dot numbers, coordinates
 
 
 async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int = MAX_MESSAGES) -> dict:
@@ -13,7 +14,7 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
     views = [describe(v, eyes, rng) for v in board.views]
     chat: list[tuple[int, str]] = []
     picks: list[str | None] = [None, None]
-    events, bad = [], 0
+    events, bad, leaks = [], 0, 0
     me, talked = rng.randrange(2), 0
     while None in picks:
         if picks[me] is not None:
@@ -24,11 +25,16 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
         pick, message = act["pick"], act["message"].strip()
         if pick and (talked >= 1 or must_pick):
             picks[me] = board.views[me][pick - 1].id
-            events.append({"player": me, "action": "select", "data": picks[me]})
+            events.append({"player": me, "action": "select", "data": picks[me], "thought": act.get("thought", "")})
             chat.append((me, "(picked a dot)"))
+        elif PRIVATE.search(message) and not must_pick:
+            leaks += 1
+            if leaks >= 6:
+                break
+            continue
         elif message and not must_pick:
             chat.append((me, message))
-            events.append({"player": me, "action": "message", "data": message})
+            events.append({"player": me, "action": "message", "data": message, "thought": act.get("thought", "")})
             talked += 1
         else:
             bad += 1
@@ -36,7 +42,6 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
                 break
             continue
         me = 1 - me
-    said = [e["data"] for e in events if e["action"] == "message"]
     return {
         "board": board.id,
         "seed": seed,
@@ -46,5 +51,5 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
         "events": events,
         "messages": talked,
         "bad_turns": bad,
-        "leaked_numbers": sum(bool(re.search(r"\[\d\]|[-+]\d{2}|\(\s*[-+]?\d+\s*,", m)) for m in said),
+        "blocked_leaks": leaks,
     }

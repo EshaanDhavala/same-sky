@@ -126,3 +126,17 @@ def test_scoring():
     gain, low, high = paired_gain(failed, failed, np.tile([0, 1, 0, 1], 20), reps=200)
     assert gain == pytest.approx(0.5) and low > 0.3 and high < 0.7
     assert len(features(BOARD)) == 6
+
+
+@pytest.mark.parametrize("leak", ["mine is [3]", "look at dot 4", "it is at (+20, -35)", "x is +45"])
+def test_private_notes_never_reach_the_partner(leak):
+    x = sorted(BOARD.shared)[0]
+    a, b = (Script(say(leak), say("hi"), pick(slot(p, x))) for p in (0, 1))
+    game = go(a, b)
+    assert game["blocked_leaks"] == 2 and leak not in [e["data"] for e in game["events"]]
+
+
+def test_ordinary_numbers_are_allowed():
+    x = sorted(BOARD.shared)[0]
+    a, b = (Script(say("3 dots in a row, 1 is black"), pick(slot(p, x))) for p in (0, 1))
+    assert go(a, b)["blocked_leaks"] == 0

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Sky</title>
+<meta name="description" content="Two players, two overlapping views of the same sky. Watch AI pairs try to find a star they share.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Same Sky</h1>
+  <p>Two players see overlapping photos of the same sky. They can only chat. If both pick the same star, they win.</p>
+</header>
+<main>
+  <section class="plates" aria-label="What each player sees">
+    <figure><svg id="plate0" viewBox="0 0 430 430" role="img"></svg><figcaption>Player A</figcaption></figure>
+    <figure><svg id="plate1" viewBox="0 0 430 430" role="img"></svg><figcaption>Player B</figcaption></figure>
+  </section>
+  <section class="side">
+    <div class="bar">
+      <label>Game <select id="game"></select></label>
+      <button id="reveal" aria-pressed="false">Show shared stars</button>
+    </div>
+    <ol id="chat" aria-live="polite"></ol>
+    <p id="result" hidden></p>
+    <div class="bar">
+      <button id="play" class="main">Play</button>
+      <button id="step">Next message</button>
+      <button id="restart">Start over</button>
+    </div>
+  </section>
+</main>
+<footer id="about"></footer>
+<script src="viewer.js" type="module"></script>
+</body>
+</html>

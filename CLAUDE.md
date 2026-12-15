@@ -10,8 +10,12 @@ Read `docs/PLAN.md` before starting work. This file is only a map.
 - `checks/`: feasibility scripts from planning. Run from the repo root.
 - `data/`: never committed. Raw downloads in `data/raw/`, game transcripts in `data/runs/`.
 
-Created when first needed: `src/samesky/` (game, agents, scoring), `experiments/NNN-name/`
-(one folder per experiment: question, config, result), `tests/`, `web/`.
+- `src/samesky/`: boards, perception, players, game loop, budget, scoring, runner
+- `experiments/NNN-name/`: one folder per experiment, with its question, script and result
+- `web/`: the replay viewer (plain HTML, CSS and JS)
+
+Setup: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`. Test: `.venv/bin/pytest`.
+Local model: `llama-server -m data/models/qwen3.5-4B.gguf --port 8099 -c 24576 -np 8 -ngl 99 --jinja`
 
 ## Rules
 - Never score on the locked test boards until PLAN.md says so. Tune on dev only.

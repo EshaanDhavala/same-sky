@@ -17,7 +17,9 @@ are the same for both of you. You cannot see your partner's circle.
 Goal: both pick the same dot. You win or lose together, and you each pick once.
 
 Talk the way people chat: short messages about size, shade and where dots sit relative to each \
-other. The bracketed numbers and the coordinates are private notes. Your partner's are \
+other. Your partner may not have the dot you describe, so check before picking: pick only once \
+one of you has described a dot and the other has said they see it too. If they don't have it, \
+try another. The bracketed numbers and the coordinates are private notes. Your partner's are \
 different, so never mention them."""
 
 HUMAN_STYLE = """
@@ -36,6 +38,10 @@ Chat so far:
 SCHEMA = {
     "type": "object",
     "properties": {
+        "thought": {
+            "type": "string",
+            "description": "Private. One or two short sentences: which of your dots fits, what to do next.",
+        },
         "message": {"type": "string", "description": "Chat message. Empty if you are picking."},
         "pick": {
             "type": "integer",
@@ -43,7 +49,7 @@ SCHEMA = {
             "description": "0 to keep talking, or the number of the dot you pick (1-7).",
         },
     },
-    "required": ["message", "pick"],
+    "required": ["thought", "message", "pick"],
     "additionalProperties": False,
 }
 
@@ -97,6 +103,16 @@ class ClaudePlayer:
         return json.loads(next(b.text for b in reply.content if b.type == "text"))
 
 
+# Small models ramble without a hard limit. Claude's API does not accept maxLength, so this is local only.
+LOCAL_SCHEMA = SCHEMA | {
+    "properties": SCHEMA["properties"]
+    | {
+        "thought": SCHEMA["properties"]["thought"] | {"maxLength": 280},
+        "message": SCHEMA["properties"]["message"] | {"maxLength": 280},
+    }
+}
+
+
 class LocalPlayer:
     """Any OpenAI-style server (llama.cpp on a laptop, vLLM on Kaggle). Costs nothing."""
 
@@ -110,12 +126,12 @@ class LocalPlayer:
             json={
                 "model": self.setup.model,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                "max_tokens": 2000,
+                "max_tokens": 400 if not self.setup.thinking else 4000,
                 "temperature": 0.8,
                 "chat_template_kwargs": {"enable_thinking": self.setup.thinking},
                 "response_format": {
                     "type": "json_schema",
-                    "json_schema": {"name": "turn", "schema": SCHEMA, "strict": True},
+                    "json_schema": {"name": "turn", "schema": LOCAL_SCHEMA, "strict": True},
                 },
             },
         )

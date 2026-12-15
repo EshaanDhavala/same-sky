@@ -1,0 +1,21 @@
+# 002: do AI failures match human failures?
+
+**Question:** on boards where we know whether people failed, do AI pairs fail the same ones?
+
+Three setups play the same 240 dev boards, 3 times each:
+
+- `plain`: normal play
+- `human-prompt`: told to play like a casual person
+- `blurry`: each player sees size, shade and position with its own small errors
+
+**How it is scored**, decided before running:
+
+- A board's risk is the share of its AI games that failed.
+- Main number: gain in AUC when AI risk is added to the board-features model, with 5-fold
+  cross-validation on these 240 boards and a 95% bootstrap interval.
+- Also reported: AUC of AI risk alone, AI win rate, messages per game.
+
+**What this can and cannot show:** 240 boards hold about 53 human failures, so only a large effect will
+show up clearly. This is a screen for choosing what to scale up, not the final answer.
+
+Run: start a model server on port 8099, then `python run.py play qwen3.5-4B`, then `python run.py score qwen3.5-4B`.

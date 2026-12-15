@@ -9,3 +9,10 @@
 5. **AI pairs must beat simple board features,** not just chance. Otherwise the AI adds nothing.
 6. **Predictions for our own game are committed to git before anyone plays.**
 7. **One small Python package and numbered experiments.** Folders get created when needed, not up front.
+8. **AI players get words, not numbers.** Shared dots have identical size and shade values in both views, so
+   raw numbers would let AIs match dots in a way no person could. They see "small, dark gray" instead.
+9. **Messages that quote private dot numbers or coordinates are blocked,** and the player has to try again.
+10. **The theme is old astronomy photos: dark stars on light plates.** Real photographic plates are negatives,
+    so this keeps human chat like "the big black one" correct on screen.
+11. **Local models first.** They are free and Qwen3.5 runs on the laptop through llama.cpp. Claude stays an option.
+12. **The public site only shows boards we generated,** never OneCommon's.
