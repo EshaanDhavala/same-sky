@@ -88,9 +88,11 @@ def rel2(by,reps=50):
             v=v[:];R.shuffle(v);h=len(v)//2;a.append(np.mean(v[:h]));b.append(np.mean(v[h:]))
         o.append(sb(corr(a,b)))
     return round(float(np.mean(o)),3)
+print('reliab within single',rel2(by))
 by2=collections.defaultdict(list)
 for r in rows:
     if r['both']: by2[r['key']].append(r['err'])
+print('reliab within both',rel2(by2),'n',len(by2))
 # does partner experience reduce it?
 cnt=collections.Counter(a for g in G for a in g['agent_ids']); 
 print('games per player pctiles',np.percentile(list(cnt.values()),[50,75,90,99,100]))
