@@ -43,7 +43,8 @@ for setup in SETUPS:
     path = RUNS / TAG / f"{setup.name}.jsonl"
     games = [json.loads(line) for line in path.open()] if path.exists() else []
     lost = defaultdict(list)
-    for g in games:
+    finished = [g for g in games if g["finished"]]  # a broken-off game is a bug, not a failed puzzle
+    for g in finished:
         lost[g["board"]].append(not g["won"])
     if any(not lost[g.board.id] for g in human):
         print(f"{setup.name}: not every board has been played yet, skipping")
@@ -53,8 +54,9 @@ for setup in SETUPS:
     gain = paired_gain(failed, both, base)
     result["setups"][setup.name] = {
         "games": len(games),
-        "ai_win_rate": round(float(np.mean([g["won"] for g in games])), 3),
-        "messages_per_game": round(float(np.mean([g["messages"] for g in games])), 2),
+        "unfinished": len(games) - len(finished),
+        "ai_win_rate": round(float(np.mean([g["won"] for g in finished])), 3),
+        "messages_per_game": round(float(np.mean([g["messages"] for g in finished])), 2),
         "ai_risk_alone_auc": round(auc(failed, risk), 3),
         "features_plus_ai_auc": round(auc(failed, both), 3),
         "gain_and_95": [round(v, 3) for v in gain],

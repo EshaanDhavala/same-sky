@@ -18,8 +18,8 @@ class Script:
     def __init__(self, *acts):
         self.acts, self.seen = list(acts), []
 
-    async def act(self, view, chat, me, must_pick):
-        self.seen.append((view, list(chat), must_pick))
+    async def act(self, view, chat, me, must_pick, blocked=""):
+        self.seen.append((view, list(chat), must_pick, blocked))
         return self.acts.pop(0)
 
 
@@ -133,6 +133,8 @@ def test_private_notes_never_reach_the_partner(leak):
     x = sorted(BOARD.shared)[0]
     a, b = (Script(say(leak), say("hi"), pick(slot(p, x))) for p in (0, 1))
     game = go(a, b)
+    assert a.seen[1][3] == leak or b.seen[1][3] == leak
+    assert not any(s[3] for s in a.seen[2:] + b.seen[2:])
     assert game["blocked_leaks"] == 2 and leak not in [e["data"] for e in game["events"]]
 
 

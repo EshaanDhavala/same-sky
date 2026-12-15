@@ -54,8 +54,13 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+BLOCKED = """Your last message was not sent because it quoted a dot number or coordinates: "{said}"
+Say it again using only size, shade and where it sits, like "a small black one near the top left".
+
+"""
+
 # Saved with every game, so results from different wordings never get mixed up.
-PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
+PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + BLOCKED + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
 
 
 @dataclass(frozen=True)
@@ -71,7 +76,7 @@ class Setup:
     memory: int | None = None  # how many recent chat lines the player remembers
 
 
-def prompt(setup: Setup, view: str, chat: list[tuple[int, str]], me: int, must_pick: bool):
+def prompt(setup: Setup, view: str, chat: list[tuple[int, str]], me: int, must_pick: bool, blocked: str = ""):
     recent = chat if setup.memory is None else chat[-setup.memory :]
     lines = [f"{'You' if p == me else 'Partner'}: {m}" for p, m in recent]
     ask = (
@@ -79,6 +84,8 @@ def prompt(setup: Setup, view: str, chat: list[tuple[int, str]], me: int, must_p
         if must_pick
         else "Your turn: send one message, or pick a dot if you both agree on one."
     )
+    if blocked:
+        ask = BLOCKED.format(said=blocked) + ask
     system = RULES + (HUMAN_STYLE if setup.human_style else "")
     return system, TURN.format(view=view, chat="\n".join(lines) or "(you go first)", ask=ask)
 
@@ -87,9 +94,9 @@ class ClaudePlayer:
     def __init__(self, client, budget: Budget, setup: Setup):
         self.client, self.budget, self.setup = client, budget, setup
 
-    async def act(self, view, chat, me, must_pick) -> dict:
+    async def act(self, view, chat, me, must_pick, blocked="") -> dict:
         self.budget.check()
-        system, user = prompt(self.setup, view, chat, me, must_pick)
+        system, user = prompt(self.setup, view, chat, me, must_pick, blocked)
         reply = await self.client.messages.create(
             model=self.setup.model,
             max_tokens=4000,
@@ -123,8 +130,8 @@ class LocalPlayer:
     def __init__(self, client: httpx.AsyncClient, setup: Setup):
         self.client, self.setup = client, setup
 
-    async def act(self, view, chat, me, must_pick) -> dict:
-        system, user = prompt(self.setup, view, chat, me, must_pick)
+    async def act(self, view, chat, me, must_pick, blocked="") -> dict:
+        system, user = prompt(self.setup, view, chat, me, must_pick, blocked)
         reply = await self.client.post(
             "/v1/chat/completions",
             json={

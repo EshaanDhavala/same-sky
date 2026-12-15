@@ -14,21 +14,21 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
     views = [describe(v, eyes, rng) for v in board.views]
     chat: list[tuple[int, str]] = []
     picks: list[str | None] = [None, None]
-    events, bad, leaks = [], 0, 0
+    events, bad, leaks, blocked = [], 0, 0, ""
     me, talked = rng.randrange(2), 0
     while None in picks:
         if picks[me] is not None:
             me = 1 - me
         # Once your partner has picked, they can no longer read or reply.
         must_pick = talked >= max_messages or picks[1 - me] is not None
-        act = await players[me].act(views[me], chat, me, must_pick)
+        act = await players[me].act(views[me], chat, me, must_pick, blocked)
         pick, message = act["pick"], act["message"].strip()
         if pick and (talked >= 1 or must_pick):
             picks[me] = board.views[me][pick - 1].id
             events.append({"player": me, "action": "select", "data": picks[me], "thought": act.get("thought", "")})
             chat.append((me, "(picked a dot)"))
         elif PRIVATE.search(message) and not must_pick:
-            leaks += 1
+            leaks, blocked = leaks + 1, message
             if leaks >= 6:
                 break
             continue
@@ -41,7 +41,7 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
             if bad >= 4:
                 break
             continue
-        me = 1 - me
+        me, blocked = 1 - me, ""
     return {
         "board": board.id,
         "seed": seed,
