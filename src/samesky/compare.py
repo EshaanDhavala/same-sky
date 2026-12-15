@@ -49,7 +49,7 @@ def compare(tag: str, name: str, human: list[HumanGame], base: np.ndarray) -> di
         "ai_risk_alone_auc": round(auc(failed, risk), 3),
         "features_plus_ai_auc": round(auc(failed, both), 3),
         "gain_and_95": [round(v, 3) for v in paired_gain(failed, both, base)],
-        "chance_ai_adds_nothing": round(adds_signal(base, risk, failed), 4),
+        "p_value_ai_adds_signal": round(adds_signal(base, risk, failed), 4),
         "ai_loss_types": loss_types([(boards[g["board"]].shared, g["picks"]) for g in finished if not g["won"]]),
     }
 

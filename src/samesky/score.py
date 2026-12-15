@@ -66,7 +66,7 @@ def adds_signal(base_risk, ai_risk, failed) -> float:
     useless signal, so this is the fairer check for a small effect. Small means the AI does add something."""
     logit = np.log(np.asarray(base_risk) / (1 - np.asarray(base_risk)))
     both = np.column_stack([logit, ai_risk])
-    fit = [LogisticRegression(C=1e6, max_iter=2000).fit(X, failed).predict_proba(X)[:, 1] for X in (both[:, :1], both)]
+    fit = [LogisticRegression(alpha=1e-6, max_iter=2000).fit(X, failed).predict_proba(X)[:, 1] for X in (both[:, :1], both)]
     small, full = (2 * log_loss(failed, p, normalize=False) for p in fit)
     return float(chi2.sf(max(0.0, small - full), 1))
 

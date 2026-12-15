@@ -2,7 +2,7 @@
 name = "samesky"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["anthropic>=2", "httpx", "numpy", "scikit-learn"]
+dependencies = ["anthropic>=2", "httpx", "numpy", "scikit-learn>=1.10", "scipy"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

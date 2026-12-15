@@ -35,7 +35,7 @@ Board features alone score 0.710 on these 240 boards. None of the three setups a
 model to act human raised its win rate but did not make its failures more human.
 
 The gains look reliably negative partly because cross-validation costs a little when a signal is useless. So
-`chance_ai_adds_nothing` was added afterwards, before experiment 003 was scored. It is a direct test of
+`p_value_ai_adds_signal` was added afterwards, before experiment 003 was scored. It is a direct test of
 whether AI risk adds any signal.
 
 Known flaw: some chats used "#2" style dot numbers, which slipped past the filter. Fixed for later runs.

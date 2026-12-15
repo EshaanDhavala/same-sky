@@ -20,7 +20,7 @@
         -0.022,
         -0.011
       ],
-      "chance_ai_adds_nothing": 0.9958,
+      "p_value_ai_adds_signal": 0.9958,
       "ai_loss_types": {
         "both_shared_but_different": 0.309,
         "one_pick_not_shared": 0.556,
@@ -39,7 +39,7 @@
         -0.021,
         -0.003
       ],
-      "chance_ai_adds_nothing": 0.6465,
+      "p_value_ai_adds_signal": 0.6465,
       "ai_loss_types": {
         "both_shared_but_different": 0.32,
         "one_pick_not_shared": 0.539,
@@ -58,7 +58,7 @@
         -0.024,
         -0.005
       ],
-      "chance_ai_adds_nothing": 0.6858,
+      "p_value_ai_adds_signal": 0.6858,
       "ai_loss_types": {
         "both_shared_but_different": 0.388,
         "one_pick_not_shared": 0.51,
