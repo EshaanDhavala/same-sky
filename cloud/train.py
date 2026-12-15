@@ -72,6 +72,13 @@ class Learner(torch.nn.Module):
 
 
 model = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float16, attn_implementation="sdpa").cuda()
+# Base models can ship with a blank stop marker, identical to thousands of unused tokens. A model cannot learn to
+# stop with one of those: it picks between the copies at random and rambles.
+with torch.no_grad():
+    table = F.normalize(model.get_input_embeddings().weight.float(), dim=1)
+    twins = int((table @ table[END] > 0.95).sum()) - 1
+    del table
+assert twins == 0, f"the stop marker looks the same as {twins} other tokens, use another model"
 model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 model.enable_input_require_grads()
 model = get_peft_model(model, LoraConfig(r=job.get("rank", 32), lora_alpha=job.get("rank", 32) * 2, lora_dropout=0.05,
@@ -97,10 +104,11 @@ sched = torch.optim.lr_scheduler.LambdaLR(
 
 @torch.no_grad()
 def check():
-    """Loss on held-out games, and how often the model's favourite pick is the one the person made."""
+    """Loss on held-out games, and how often the model's favourite pick is the one the person made, and how likely
+    it is to stop where the person stopped."""
     learner.eval()
     digits = torch.tensor([tok.convert_tokens_to_ids(str(d)) for d in range(1, 8)]).cuda()
-    total = torch.zeros(4).cuda()
+    total = torch.zeros(6).cuda()
     for batch in batches(valid, size, False):
         with torch.autocast("cuda", dtype=torch.float16):
             logits, target = learner.module(*batch)
@@ -110,9 +118,12 @@ def check():
         at = ends.nonzero().flatten()
         total[2] += (digits[logits[at][:, digits].argmax(-1)] == target[at]).sum()
         total[3] += len(at)
+        stops = target == END
+        total[4] += logits[stops].softmax(-1)[:, END].sum()
+        total[5] += stops.sum()
     dist.all_reduce(total)
     learner.train()
-    return (total[0] / total[1]).item(), (total[2] / total[3].clamp(min=1)).item()
+    return (total[0] / total[1]).item(), (total[2] / total[3].clamp(min=1)).item(), (total[4] / total[5]).item()
 
 
 def say(**row):
@@ -124,8 +135,8 @@ def say(**row):
 
 
 start, step, best = time.time(), 0, None
-loss, hit = check()
-say(step=0, valid_loss=loss, pick_match=hit, chats=len(train), longest=max(len(r[0]) for r in train))
+loss, hit, stop = check()
+say(step=0, valid_loss=loss, pick_match=hit, stop_chance=stop, chats=len(train), longest=max(len(r[0]) for r in train))
 for epoch in range(1, epochs + 1):
     seen = 0.0
     for batch in batches(train, size, True):
@@ -143,8 +154,8 @@ for epoch in range(1, epochs + 1):
         if step % 50 == 0:
             say(step=step, of=steps, train_loss=seen / 50, minutes=(time.time() - start) / 60)
             seen = 0.0
-    loss, hit = check()
-    say(epoch=epoch, valid_loss=loss, pick_match=hit, minutes=(time.time() - start) / 60)
+    loss, hit, stop = check()
+    say(epoch=epoch, valid_loss=loss, pick_match=hit, stop_chance=stop, minutes=(time.time() - start) / 60)
     if best is None or loss < best:
         best = loss
         if rank == 0:

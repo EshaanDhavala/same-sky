@@ -50,8 +50,16 @@ from samesky.players import Setup
 from samesky.run import run
 job, half = json.load(open(sys.argv[1])), int(sys.argv[2])
 boards = [Board.from_json(b) for b in job["boards"]][half::2]
-for s in job["setups"]:
-    s = dict(s, eyes=Eyes(**s.get("eyes", {})))
+setups = [dict(s, eyes=Eyes(**s.get("eyes", {}))) for s in job["setups"]]
+# Play a few games first, and stop before wasting hours if they look broken.
+for s in setups:
+    games = run(Setup(model=job["model"], **s), boards[:20], 1, cap=0, tag=job["tag"], parallel=20)
+    done = [g for g in games if g["finished"]]
+    wins, talk = sum(g["won"] for g in done), sum(g["messages"] for g in done) / max(1, len(done))
+    print(f"test batch: {len(done)} of {len(boards[:20])} finished, {wins} won, {talk:.1f} messages each", flush=True)
+    if len(done) < 0.7 * len(boards[:20]) or wins < 0.15 * len(done) or talk > 12:
+        sys.exit(f"{s['name']} looks broken, stopping")
+for s in setups:
     run(Setup(model=job["model"], **s), boards, job["repeats"], cap=0, tag=job["tag"], parallel=40)
 """
 
@@ -59,7 +67,11 @@ for s in job["setups"]:
 def work(half):
     env = os.environ | {"SAMESKY_SERVER": "vllm", "PYTHONPATH": str(INPUT), "SAMESKY_RUNS": str(WORK / f"half{half}"),
                         "SAMESKY_LOCAL_URL": f"http://127.0.0.1:{8100 + half}"}
-    subprocess.run([sys.executable, "-c", WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False)
+    try:
+        subprocess.run([sys.executable, "-c", WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False,
+                       timeout=60 * job.get("max_minutes", 90))
+    except subprocess.TimeoutExpired:
+        print("time limit reached, keeping the games played so far", flush=True)
 
 
 threads = [threading.Thread(target=work, args=(h,)) for h in range(2)]

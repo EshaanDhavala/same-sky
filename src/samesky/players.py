@@ -221,4 +221,7 @@ class TunedPlayer:
             body["structured_outputs"] = {"regex": "pick [1-7]"}
         reply = await self.client.post("/v1/chat/completions", json=body)
         reply.raise_for_status()
-        return read_act(reply.json()["choices"][0]["message"]["content"])
+        choice = reply.json()["choices"][0]
+        if choice["finish_reason"] != "stop":
+            raise RuntimeError(f"stopped early: {choice['finish_reason']}")
+        return read_act(choice["message"]["content"])
