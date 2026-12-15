@@ -19,6 +19,11 @@ Rerun: `python3 checks/photobook_check.py`
 - Difficulty first looked very consistent across pairs (split-half 0.94). That was mostly the effect above.
   Inside each group it drops to 0.25-0.30, too weak for predicting difficulty puzzle by puzzle.
 
+## Do AI failures predict human failures? (dev boards, 2026-12-15)
+- Untrained Qwen3.5 4B: no. Nothing beyond the board-features baseline (experiment 002).
+- Qwen3 4B trained on 4,289 human games: a real but small signal. AI risk alone scores AUC 0.631, but adding it to
+  the baseline gains only +0.003, short of our +0.03 bar (experiment 003). A run with more games per board is next.
+
 ## Local models (checked 2026-12-14)
 Rerun: `python3 checks/local_play_smoke.py` (needs Ollama running)
 

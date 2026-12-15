@@ -1,4 +1,4 @@
-"""python run.py tuned-v1   (after: python cloud/launch.py pull tuned-v1 -2)"""
+"""python run.py TAG   (after: python cloud/launch.py pull TAG -2). TAG is tuned-v2 or tuned-v2-50."""
 import json
 import sys
 from pathlib import Path

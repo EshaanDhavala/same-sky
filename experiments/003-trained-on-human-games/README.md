@@ -25,3 +25,27 @@ and its risk scored 0.498. That measures the bug, not the idea. The scoring rule
 
 It was caught by reading the chats, after about 11 GPU hours. Cloud jobs now play a small test batch first and
 quit if it looks broken.
+
+## Result: a miss by our own bar, with a real but small signal
+
+| | Untrained (002) | Trained on human games |
+|---|---|---|
+| AI win rate (people: 78%) | 31-53% | 50% |
+| Messages per game | 3.1-3.2 | 4.2 |
+| AI risk alone (AUC) | 0.557-0.581 on 240 boards | **0.631** on 774 boards |
+| Gain over board features | none | **+0.003** (95% -0.011 to +0.018) |
+| Does it add any signal? (p-value) | 0.65-1.00 | 0.036 |
+
+- We needed a gain of 0.03 with the interval above zero. This is not that.
+- The AI was never told which boards are hard, yet people failed 31% of the boards it found riskiest and 14% of
+  the ones it found safest.
+- It loses far more often than people do, and more of its losses are "both picked a shared dot, but different ones".
+
+## Why we are running it again with more games
+
+`noise.py`, looked at **after** the result above: with 10 games a board, AI risk is only about 58% reliable, and
+its AUC climbs with more games (1 game 0.552, 2 games 0.577, 5 games 0.608, 10 games 0.631).
+
+So the same model plays 50 fresh games a board, tag `tuned-v2-50`. Fixed before running: same model, boards,
+scoring and bar, and it is scored once at 50 games. Because we chose this after seeing a result on the same
+boards, a pass here would be a reason to try the locked test, not proof.

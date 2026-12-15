@@ -1,0 +1,35 @@
+{
+  "split_half_correlation": 0.411,
+  "reliability_with_10_games": 0.583,
+  "auc_by_games_per_board": {
+    "1": 0.552,
+    "2": 0.577,
+    "5": 0.608,
+    "10": 0.631
+  },
+  "fail_rate_by_shared_dots": {
+    "4": {
+      "human": 0.314,
+      "ai": 0.624,
+      "boards": 261,
+      "auc_inside_group": 0.628
+    },
+    "5": {
+      "human": 0.244,
+      "ai": 0.5,
+      "boards": 250,
+      "auc_inside_group": 0.512
+    },
+    "6": {
+      "human": 0.11,
+      "ai": 0.374,
+      "boards": 263,
+      "auc_inside_group": 0.611
+    }
+  },
+  "human_fail_rate_by_ai_risk": {
+    "safest_third": 0.14,
+    "middle": 0.217,
+    "riskiest_third": 0.31
+  }
+}
