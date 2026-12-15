@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from samesky.boards import CENTER, RADIUS, Board, Dot, generate_board, load_human_games, split_of
+from samesky.compare import loss_types
 from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
@@ -185,3 +186,9 @@ def test_the_fixed_pattern_accepts_only_readable_legal_replies():
 
 def test_boards_survive_saving():
     assert Board.from_json(json.loads(json.dumps(BOARD.to_json()))) == BOARD
+
+
+def test_losses_are_sorted_by_how_many_picks_were_shared():
+    shared = frozenset("ab")
+    kinds = loss_types([(shared, ["a", "b"]), (shared, ["a", "x"]), (shared, ["x", "y"]), (shared, ["b", "y"])])
+    assert kinds == {"both_shared_but_different": 0.25, "one_pick_not_shared": 0.5, "neither_pick_shared": 0.25}

@@ -19,4 +19,6 @@ Three setups play the same 240 dev boards, 3 times each:
 **What this can and cannot show:** 240 boards hold about 53 human failures, so only a large effect will
 show up clearly. This is a screen for choosing what to scale up, not the final answer.
 
-Run: start a model server on port 8099, then `python run.py play qwen3.5-4B`, then `python run.py score qwen3.5-4B`.
+The games run on Kaggle with Qwen3.5 4B: blurry means size off by about 1 step, shade by 18 and position by 7.
+
+Run: `python cloud/launch.py pull 002`, then `python run.py qwen3.5-4B`.
