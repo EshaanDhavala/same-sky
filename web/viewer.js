@@ -37,6 +37,8 @@ function load(i) {
   $("chat").replaceChildren();
   $("result").hidden = true;
   $("step").disabled = $("play").disabled = false;
+  step();  // open with the first two messages, so the page never starts empty
+  step();
 }
 
 function step() {
