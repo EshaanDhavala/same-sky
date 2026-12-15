@@ -23,7 +23,8 @@ async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int =
         must_pick = talked >= max_messages or picks[1 - me] is not None
         act = await players[me].act(views[me], chat, me, must_pick, blocked)
         pick, message = act["pick"], act["message"].strip()
-        if pick and (talked >= 1 or must_pick):
+        # In 6,732 of 6,759 human games both people spoke before anyone picked.
+        if pick and (len({p for p, _ in chat}) == 2 or must_pick):
             picks[me] = board.views[me][pick - 1].id
             events.append({"player": me, "action": "select", "data": picks[me], "thought": act.get("thought", "")})
             chat.append((me, "(picked a dot)"))

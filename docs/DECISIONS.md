@@ -16,3 +16,6 @@
     so this keeps human chat like "the big black one" correct on screen.
 11. **Local models first.** They are free and Qwen3.5 runs on the laptop through llama.cpp. Claude stays an option.
 12. **The public site only shows boards we generated,** never OneCommon's.
+13. **Both players must speak before anyone picks.** AI pairs kept picking after one message. In 6,732 of 6,759
+    human games both people spoke first.
+14. **Broken-off games are counted separately,** never as failed puzzles.

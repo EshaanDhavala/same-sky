@@ -8,7 +8,7 @@ from samesky.boards import CENTER, RADIUS, Board, Dot, generate_board, load_huma
 from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
-from samesky.players import Setup, prompt
+from samesky.players import Setup, prompt, reply_schema
 from samesky.score import auc, features, paired_gain
 
 
@@ -142,3 +142,10 @@ def test_ordinary_numbers_are_allowed():
     x = sorted(BOARD.shared)[0]
     a, b = (Script(say("3 dots in a row, 1 is black"), pick(slot(p, x))) for p in (0, 1))
     assert go(a, b)["blocked_leaks"] == 0
+
+
+def test_reply_format_only_offers_legal_moves():
+    legal = lambda chat, must: reply_schema(chat, must)["properties"]["pick"]["enum"]
+    assert legal([(0, "hi")], False) == [0]
+    assert legal([(0, "hi"), (1, "yo")], False) == list(range(8))
+    assert legal([(0, "hi"), (1, "yo")], True) == list(range(1, 8))

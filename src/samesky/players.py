@@ -54,13 +54,16 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+FIRST_WORDS = """Your turn: send one message. Nobody can pick until you have both spoken. If your partner \
+asked about a dot, say whether you see it. If you don't, say so and describe one of yours."""
+
 BLOCKED = """Your last message was not sent because it quoted a dot number or coordinates: "{said}"
 Say it again using only size, shade and where it sits, like "a small black one near the top left".
 
 """
 
 # Saved with every game, so results from different wordings never get mixed up.
-PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + BLOCKED + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
+PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + FIRST_WORDS + BLOCKED + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
 
 
 @dataclass(frozen=True)
@@ -79,15 +82,35 @@ class Setup:
 def prompt(setup: Setup, view: str, chat: list[tuple[int, str]], me: int, must_pick: bool, blocked: str = ""):
     recent = chat if setup.memory is None else chat[-setup.memory :]
     lines = [f"{'You' if p == me else 'Partner'}: {m}" for p, m in recent]
-    ask = (
-        "Time is up. Pick a dot now."
-        if must_pick
-        else "Your turn: send one message, or pick a dot if you both agree on one."
-    )
+    if must_pick:
+        ask = "Time is up. Pick a dot now."
+    elif len({p for p, _ in chat}) < 2:
+        ask = FIRST_WORDS
+    else:
+        ask = "Your turn: send one message, or pick a dot if you both agree on one."
     if blocked:
         ask = BLOCKED.format(said=blocked) + ask
     system = RULES + (HUMAN_STYLE if setup.human_style else "")
     return system, TURN.format(view=view, chat="\n".join(lines) or "(you go first)", ask=ask)
+
+
+def reply_schema(chat, must_pick: bool, max_length: int | None = None) -> dict:
+    """The reply format only offers moves that are legal right now."""
+    if must_pick:
+        legal = list(range(1, 8))
+    elif len({p for p, _ in chat}) < 2:
+        legal = [0]
+    else:
+        legal = list(range(8))
+    fields = SCHEMA["properties"]
+    limit = {"maxLength": max_length} if max_length else {}
+    return SCHEMA | {
+        "properties": {
+            "thought": fields["thought"] | limit,
+            "message": fields["message"] | limit,
+            "pick": fields["pick"] | {"enum": legal},
+        }
+    }
 
 
 class ClaudePlayer:
@@ -105,7 +128,7 @@ class ClaudePlayer:
             thinking={"type": "adaptive" if self.setup.thinking else "disabled"},
             output_config={
                 "effort": self.setup.effort,
-                "format": {"type": "json_schema", "schema": SCHEMA},
+                "format": {"type": "json_schema", "schema": reply_schema(chat, must_pick)},
             },
         )
         self.budget.add(self.setup.model, reply.usage.input_tokens, reply.usage.output_tokens)
@@ -114,18 +137,11 @@ class ClaudePlayer:
         return json.loads(next(b.text for b in reply.content if b.type == "text"))
 
 
-# Small models ramble without a hard limit. Claude's API does not accept maxLength, so this is local only.
-LOCAL_SCHEMA = SCHEMA | {
-    "properties": SCHEMA["properties"]
-    | {
-        "thought": SCHEMA["properties"]["thought"] | {"maxLength": 280},
-        "message": SCHEMA["properties"]["message"] | {"maxLength": 280},
-    }
-}
-
-
 class LocalPlayer:
-    """Any OpenAI-style server (llama.cpp on a laptop, vLLM on Kaggle). Costs nothing."""
+    """Any OpenAI-style server (llama.cpp on a laptop, vLLM on Kaggle). Costs nothing.
+
+    Small models ramble without a hard length limit. Claude's API does not accept one.
+    """
 
     def __init__(self, client: httpx.AsyncClient, setup: Setup):
         self.client, self.setup = client, setup
@@ -142,7 +158,7 @@ class LocalPlayer:
                 "chat_template_kwargs": {"enable_thinking": self.setup.thinking},
                 "response_format": {
                     "type": "json_schema",
-                    "json_schema": {"name": "turn", "schema": LOCAL_SCHEMA, "strict": True},
+                    "json_schema": {"name": "turn", "schema": reply_schema(chat, must_pick, 280), "strict": True},
                 },
             },
         )
