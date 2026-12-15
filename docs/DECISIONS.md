@@ -19,3 +19,10 @@
 13. **Both players must speak before anyone picks.** AI pairs kept picking after one message. In 6,732 of 6,759
     human games both people spoke first.
 14. **Broken-off games are counted separately,** never as failed puzzles.
+15. **Talk or pick is decided before the message is written,** and a player can say which dot it is picking. In
+    72% of human games the first person to pick also sent the last message.
+16. **Bulk games and training run on Kaggle's free GPUs.** Uploads are private. For games we send boards only,
+    never whether people won.
+17. **The baseline is the strongest simple model we found,** not the first one. Beating a weak one proves nothing.
+18. **The model trained on human games uses their plain chat format:** no rules prompt, no private thoughts.
+    It learns from lost games too, because the goal is to play like people, mistakes included.

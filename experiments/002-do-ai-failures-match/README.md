@@ -11,8 +11,9 @@ Three setups play the same 240 dev boards, 3 times each:
 **How it is scored**, decided before running:
 
 - A board's risk is the share of its finished AI games that failed. Broken-off games are left out and counted separately.
-- Main number: gain in AUC when AI risk is added to the board-features model, with 5-fold
-  cross-validation on these 240 boards and a 95% bootstrap interval.
+- Main number: gain in AUC when AI risk is added to the board-features model, with a 95% bootstrap interval.
+  The features model learns from all 4,514 training boards. How much weight AI risk gets is
+  cross-validated on these 240 boards.
 - Also reported: AUC of AI risk alone, AI win rate, messages per game.
 
 **What this can and cannot show:** 240 boards hold about 53 human failures, so only a large effect will

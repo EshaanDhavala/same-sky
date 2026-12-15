@@ -10,7 +10,7 @@ from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
 from samesky.players import Setup, prompt, read_reply, reply_schema
-from samesky.score import auc, features, paired_gain
+from samesky.score import add_ai, auc, features, paired_gain
 
 
 class Script:
@@ -135,7 +135,15 @@ def test_scoring():
     assert auc(failed, failed) == 1.0
     gain, low, high = paired_gain(failed, failed, np.tile([0, 1, 0, 1], 20), reps=200)
     assert gain == pytest.approx(0.5) and low > 0.3 and high < 0.7
-    assert len(features(BOARD)) == 6
+    assert np.isfinite(features(BOARD)).all()
+
+
+def test_a_useful_ai_signal_helps_and_noise_does_not():
+    rng = np.random.default_rng(0)
+    failed = rng.integers(0, 2, 400)
+    base = np.full(400, 0.3) + rng.normal(0, 0.05, 400)
+    assert auc(failed, add_ai(base, failed + rng.normal(0, 1, 400), failed)) > 0.7
+    assert auc(failed, add_ai(base, rng.normal(0, 1, 400), failed)) < 0.58
 
 
 @pytest.mark.parametrize("leak", ["mine is [3]", "look at dot 4", "it is at (+20, -35)", "x is +45"])

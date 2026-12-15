@@ -16,7 +16,7 @@ Each AI setup plays every evaluated board 5 times. Its failure rate is its predi
 
 | Contender | What it is |
 |---|---|
-| Board features | Number of shared dots, how distinct they are. AUC 0.657 in planning. |
+| Board features | Number of shared dots, how distinct they are. AUC 0.667 on dev. |
 | Just ask | A strong model looks at the board and guesses whether people will fail |
 | Plain AI pairs | Two AIs play normally |
 | Told to act human | Same, with a prompt asking for human-like play |

@@ -1,9 +1,9 @@
 """Scoring: how well does a prediction rank boards by whether people failed them?"""
 import numpy as np
+from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold
 
 from .boards import Board
 
@@ -23,18 +23,41 @@ def features(board: Board) -> list[float]:
 
     both = [min(gap(a, i), gap(b, i)) for i in shared]
     lone = [gap(a, i) for i in a if i not in shared] + [gap(b, i) for i in b if i not in shared]
-    return [
+    spots = np.array([[a[i].x, a[i].y] for i in shared])
+    apart = np.hypot(*(spots[:, None] - spots[None]).transpose(2, 0, 1))[np.triu_indices(len(shared), 1)]
+    alone = [a[i] for i in a if i not in shared] + [b[i] for i in b if i not in shared]
+    first = shared[0]
+    spread = [np.std([getattr(d, what) for d in view.values()]) for view in (a, b) for what in ("size", "shade")]
+    return [float(v) for v in [
         len(shared),
         max(both),
-        float(np.mean(both)),
-        max(abs(a[i].shade - 128) for i in shared),
-        max(abs(a[i].size - 10) for i in shared),
+        np.mean(both),
         max(lone, default=0.0),
-    ]
+        *sorted(abs(a[i].shade - 128) for i in shared)[-2:],
+        *sorted(abs(a[i].size - 10) for i in shared)[-2:],
+        max((abs(d.shade - 128) for d in alone), default=0),
+        max((abs(d.size - 10) for d in alone), default=0),
+        *spread,
+        np.hypot(a[first].x - b[first].x, a[first].y - b[first].y),  # how far the two views are shifted
+        apart.min(),
+        apart.mean(),
+    ]]
 
 
 def failure_model():
-    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+    """The baseline every AI player has to beat. Picked as the strongest simple model on the dev boards."""
+    return ExtraTreesClassifier(600, min_samples_leaf=15, random_state=0, n_jobs=-1)
+
+
+def add_ai(base_risk, ai_risk, failed, rounds: int = 20):
+    """Combine the baseline with AI risk. Each board is scored by a model that never saw its outcome."""
+    logit = np.log(np.asarray(base_risk) / (1 - np.asarray(base_risk)))
+    X, total = np.column_stack([logit, ai_risk]), np.zeros(len(failed))
+    X = (X - X.mean(0)) / X.std(0).clip(1e-9)
+    for r in range(rounds):
+        for fit, held in StratifiedKFold(5, shuffle=True, random_state=r).split(X, failed):
+            total[held] += LogisticRegression().fit(X[fit], failed[fit]).predict_proba(X[held])[:, 1]
+    return total / rounds
 
 
 def auc(failed, risk) -> float:

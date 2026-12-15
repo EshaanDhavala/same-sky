@@ -6,7 +6,8 @@ Rerun: `python3 checks/onecommon_check.py`
 
 - 6,760 human games on 6,759 different boards. Humans succeed 76.8% of the time.
 - Success by number of shared dots: 4 shared 65.8%, 5 shared 77.0%, 6 shared 87.0%.
-- Simple board features predict success on held-out boards with AUC 0.657. **This is the number to beat.**
+- Simple board features first reached AUC 0.657. A stronger non-AI model on more board facts reaches **0.667 on
+  the dev boards (95% 0.622-0.710). This is the number to beat.** (Experiment 001.)
 - Each board was played about once, so we cannot measure the best possible score.
 
 ## PhotoBook tests one human weakness, not difficulty (checked 2026-12-14)

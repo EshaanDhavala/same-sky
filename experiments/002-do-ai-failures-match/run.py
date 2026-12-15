@@ -4,13 +4,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from sklearn.model_selection import StratifiedKFold
 
 from samesky.boards import load_human_games
 from samesky.perception import Eyes
 from samesky.players import Setup
 from samesky.run import RUNS, run
-from samesky.score import auc, failure_model, features, paired_gain
+from samesky.score import add_ai, auc, failure_model, features, paired_gain
 
 HERE, TAG, BOARDS, REPEATS = Path(__file__).parent, "002", 240, 3
 action, model = sys.argv[1], sys.argv[2]
@@ -26,17 +25,9 @@ if action == "play":
         run(setup, [g.board for g in human], REPEATS, cap=2.0, tag=TAG, parallel=8)
 
 failed = np.array([not g.won for g in human]).astype(int)
-X = np.array([features(g.board) for g in human])
-
-
-def cross_val_risk(columns):
-    risk = np.zeros(len(failed))
-    for fit, held in StratifiedKFold(5, shuffle=True, random_state=0).split(columns, failed):
-        risk[held] = failure_model().fit(columns[fit], failed[fit]).predict_proba(columns[held])[:, 1]
-    return risk
-
-
-base = cross_val_risk(X)
+train = load_human_games("train")
+base = failure_model().fit([features(g.board) for g in train], [not g.won for g in train]).predict_proba(
+    [features(g.board) for g in human])[:, 1]
 result = {"boards": len(failed), "human_fail_rate": round(float(failed.mean()), 3),
           "features_auc": round(auc(failed, base), 3), "setups": {}}
 for setup in SETUPS:
@@ -50,7 +41,7 @@ for setup in SETUPS:
         print(f"{setup.name}: not every board has been played yet, skipping")
         continue
     risk = np.array([np.mean(lost[g.board.id]) for g in human])
-    both = cross_val_risk(np.column_stack([X, risk]))
+    both = add_ai(base, risk, failed)
     gain = paired_gain(failed, both, base)
     result["setups"][setup.name] = {
         "games": len(games),
