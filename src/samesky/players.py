@@ -115,8 +115,10 @@ def reply_pattern(chat, must_pick: bool) -> str:
     """The same format as a fixed pattern, for vLLM. With a schema, small models either fill the reply with
     blank space or, if blanks are banned, garble their words."""
     moves = "|".join(reply_schema(chat, must_pick)["properties"]["move"]["enum"])
-    words = r'[^"\\\n]'
-    return (rf'\{{"thought": "{words}{{1,280}}", "move": "({moves})", "message": "{words}{{0,280}}", "pick": [0-7]\}}')
+    words, spoken = r'[^"\\\n]', r'[^"\\\n<>\[\]]'
+    least = 0 if "pick" in moves else 15  # an opening has to describe something
+    return (rf'\{{"thought": "{words}{{1,280}}", "move": "({moves})", "message": "{spoken}{{{least},280}}", '
+            r'"pick": [0-7]\}')
 
 
 def read_reply(text: str) -> dict:
