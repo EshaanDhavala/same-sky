@@ -1,4 +1,5 @@
 import asyncio
+import json
 import random
 
 import numpy as np
@@ -8,7 +9,7 @@ from samesky.boards import CENTER, RADIUS, Board, Dot, generate_board, load_huma
 from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
-from samesky.players import Setup, prompt, reply_schema
+from samesky.players import Setup, prompt, read_reply, reply_schema
 from samesky.score import auc, features, paired_gain
 
 
@@ -145,7 +146,16 @@ def test_ordinary_numbers_are_allowed():
 
 
 def test_reply_format_only_offers_legal_moves():
-    legal = lambda chat, must: reply_schema(chat, must)["properties"]["pick"]["enum"]
-    assert legal([(0, "hi")], False) == [0]
-    assert legal([(0, "hi"), (1, "yo")], False) == list(range(8))
-    assert legal([(0, "hi"), (1, "yo")], True) == list(range(1, 8))
+    legal = lambda chat, must: reply_schema(chat, must)["properties"]["move"]["enum"]
+    assert legal([(0, "hi")], False) == ["talk"]
+    assert legal([(0, "hi"), (1, "yo")], False) == ["talk", "pick"]
+    assert legal([(0, "hi"), (1, "yo")], True) == ["pick"]
+
+
+def test_the_move_decides_even_if_both_fields_are_filled():
+    assert read_reply('{"move": "talk", "message": "no, try another", "pick": 4}')["pick"] == 0
+    assert read_reply('{"move": "pick", "message": "ok", "pick": 4}') == {"move": "pick", "message": "", "pick": 4}
+
+
+def test_boards_survive_saving():
+    assert Board.from_json(json.loads(json.dumps(BOARD.to_json()))) == BOARD

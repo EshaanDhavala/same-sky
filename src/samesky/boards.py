@@ -32,6 +32,10 @@ class Board:
     def to_json(self) -> dict:
         return {"id": self.id, "views": [[asdict(d) for d in v] for v in self.views]}
 
+    @staticmethod
+    def from_json(data: dict) -> "Board":
+        return Board(data["id"], tuple(tuple(Dot(**d) for d in v) for v in data["views"]))
+
 
 @dataclass(frozen=True)
 class HumanGame:

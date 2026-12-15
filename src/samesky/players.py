@@ -36,26 +36,20 @@ Chat so far:
 
 {ask}"""
 
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "thought": {
-            "type": "string",
-            "description": "Private. One or two short sentences: which of your dots fits, what to do next.",
-        },
-        "message": {"type": "string", "description": "Chat message. Empty if you are picking."},
-        "pick": {
-            "type": "integer",
-            "enum": list(range(8)),
-            "description": "0 to keep talking, or the number of the dot you pick (1-7).",
-        },
-    },
-    "required": ["thought", "message", "pick"],
-    "additionalProperties": False,
+FIELDS = {
+    "thought": {"type": "string", "description": "Private. One short sentence: did you both see the same dot yet?"},
+    "move": {"type": "string", "description": "talk to send a message, pick to choose your dot and finish."},
+    "message": {"type": "string", "description": "Your chat message. Empty if you pick."},
+    "pick": {"type": "integer", "description": "The number of the dot you pick. 0 if you talk."},
 }
 
-FIRST_WORDS = """Your turn: send one message. Nobody can pick until you have both spoken. If your partner \
-asked about a dot, say whether you see it. If you don't, say so and describe one of yours."""
+OPEN = "You go first. Describe one of your dots and ask if your partner has it."
+
+REPLY = """Reply to your partner with one message. Say whether you see the dot they described. If you \
+don't, say so and describe one of yours instead. Nobody can pick yet."""
+
+NEXT = """Your turn. Have you both said you see the same dot? If yes, pick it. If not, or if anyone said \
+no, send another message and keep looking."""
 
 BLOCKED = """Your last message was not sent because it quoted a dot number or coordinates: "{said}"
 Say it again using only size, shade and where it sits, like "a small black one near the top left".
@@ -63,7 +57,7 @@ Say it again using only size, shade and where it sits, like "a small black one n
 """
 
 # Saved with every game, so results from different wordings never get mixed up.
-PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + FIRST_WORDS + BLOCKED + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
+PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + OPEN + REPLY + NEXT + BLOCKED + json.dumps(FIELDS)).encode()).hexdigest()[:8]
 
 
 @dataclass(frozen=True)
@@ -84,33 +78,37 @@ def prompt(setup: Setup, view: str, chat: list[tuple[int, str]], me: int, must_p
     lines = [f"{'You' if p == me else 'Partner'}: {m}" for p, m in recent]
     if must_pick:
         ask = "Time is up. Pick a dot now."
+    elif not chat:
+        ask = OPEN
     elif len({p for p, _ in chat}) < 2:
-        ask = FIRST_WORDS
+        ask = REPLY
     else:
-        ask = "Your turn: send one message, or pick a dot if you both agree on one."
+        ask = NEXT
     if blocked:
         ask = BLOCKED.format(said=blocked) + ask
     system = RULES + (HUMAN_STYLE if setup.human_style else "")
-    return system, TURN.format(view=view, chat="\n".join(lines) or "(you go first)", ask=ask)
+    return system, TURN.format(view=view, chat="\n".join(lines) or "(nobody has spoken yet)", ask=ask)
 
 
-def reply_schema(chat, must_pick: bool, max_length: int | None = None) -> dict:
-    """The reply format only offers moves that are legal right now."""
-    if must_pick:
-        legal = list(range(1, 8))
-    elif len({p for p, _ in chat}) < 2:
-        legal = [0]
-    else:
-        legal = list(range(8))
-    fields = SCHEMA["properties"]
+def reply_schema(chat, must_pick: bool, max_length: int | None = None, thought: bool = True) -> dict:
+    """The reply format only offers moves that are legal right now. Talk or pick is decided first."""
+    moves = ["pick"] if must_pick else ["talk"] if len({p for p, _ in chat}) < 2 else ["talk", "pick"]
     limit = {"maxLength": max_length} if max_length else {}
-    return SCHEMA | {
-        "properties": {
-            "thought": fields["thought"] | limit,
-            "message": fields["message"] | limit,
-            "pick": fields["pick"] | {"enum": legal},
-        }
+    fields = {
+        "thought": FIELDS["thought"] | limit,
+        "move": FIELDS["move"] | {"enum": moves},
+        "message": FIELDS["message"] | limit,
+        "pick": FIELDS["pick"] | {"enum": list(range(8))},
     }
+    if not thought:
+        del fields["thought"]
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
+
+def read_reply(text: str) -> dict:
+    reply = json.loads(text)
+    talk = reply["move"] == "talk"
+    return reply | {"message": reply["message"] if talk else "", "pick": 0 if talk else reply["pick"]}
 
 
 class ClaudePlayer:
@@ -134,7 +132,7 @@ class ClaudePlayer:
         self.budget.add(self.setup.model, reply.usage.input_tokens, reply.usage.output_tokens)
         if reply.stop_reason != "end_turn":
             raise RuntimeError(f"stopped early: {reply.stop_reason}")
-        return json.loads(next(b.text for b in reply.content if b.type == "text"))
+        return read_reply(next(b.text for b in reply.content if b.type == "text"))
 
 
 class LocalPlayer:
@@ -166,4 +164,4 @@ class LocalPlayer:
         choice = reply.json()["choices"][0]
         if choice["finish_reason"] != "stop":
             raise RuntimeError(f"stopped early: {choice['finish_reason']}")
-        return json.loads(choice["message"]["content"])
+        return read_reply(choice["message"]["content"])

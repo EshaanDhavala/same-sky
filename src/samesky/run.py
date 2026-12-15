@@ -13,7 +13,7 @@ from .budget import Budget, OverBudget
 from .game import play
 from .players import PROMPT_VERSION, ClaudePlayer, LocalPlayer, Setup
 
-RUNS = Path(__file__).resolve().parents[2] / "data" / "runs"
+RUNS = Path(os.environ.get("SAMESKY_RUNS") or Path(__file__).resolve().parents[2] / "data" / "runs")
 
 
 LOCAL_URL = os.environ.get("SAMESKY_LOCAL_URL", "http://127.0.0.1:8099")

@@ -34,11 +34,11 @@ def examples(game: HumanGame, eyes: Eyes = Eyes()) -> list[dict]:
         system, user = prompt(setup, views[me], chat, me, must_pick=picked)
         if kind == "select":
             number = next(i for i, d in enumerate(game.board.views[me], 1) if d.id == data)
-            reply = {"message": "", "pick": number}
+            reply = {"move": "pick", "message": "", "pick": number}
             chat.append((me, "(picked a dot)"))
             picked = True
         else:
-            reply = {"message": data, "pick": 0}
+            reply = {"move": "talk", "message": data, "pick": 0}
             chat.append((me, data))
         rows.append({"messages": [
             {"role": "system", "content": system},
