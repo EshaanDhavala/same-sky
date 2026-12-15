@@ -11,7 +11,7 @@ import httpx
 
 from .budget import Budget, OverBudget
 from .game import play
-from .players import ClaudePlayer, LocalPlayer, Setup
+from .players import PROMPT_VERSION, ClaudePlayer, LocalPlayer, Setup
 
 RUNS = Path(__file__).resolve().parents[2] / "data" / "runs"
 
@@ -28,7 +28,10 @@ def _client(setup: Setup):
 async def _run(setup: Setup, boards, repeats: int, budget: Budget, out: Path, parallel: int):
     done = set()
     if out.exists():
-        done = {(g["board"], g["seed"]) for g in map(json.loads, out.open())}
+        saved = [json.loads(line) for line in out.open()]
+        if any(g.get("prompt") != PROMPT_VERSION or g["setup"] != asdict(setup) for g in saved):
+            raise ValueError(f"{out} was made with a different prompt or setup. Use a new tag or name.")
+        done = {(g["board"], g["seed"]) for g in saved}
     todo = [(b, s) for s in range(repeats) for b in boards if (b.id, s) not in done]
     gate, errors, over = asyncio.Semaphore(parallel), [], False
     async with _client(setup) as client:
@@ -53,7 +56,7 @@ async def _run(setup: Setup, boards, repeats: int, budget: Budget, out: Path, pa
                     except (anthropic.APIError, httpx.HTTPError, RuntimeError, ValueError) as e:
                         errors.append(f"{type(e).__name__}: {str(e)[:160]}")
                         return
-                    f.write(json.dumps(game | {"setup": asdict(setup)}) + "\n")
+                    f.write(json.dumps(game | {"setup": asdict(setup), "prompt": PROMPT_VERSION}) + "\n")
                     f.flush()
 
             await asyncio.gather(*(one(b, s) for b, s in todo))

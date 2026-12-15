@@ -1,4 +1,5 @@
 """Players. Each one sees only its own view and the chat, and either talks or picks a dot."""
+import hashlib
 import json
 from dataclasses import dataclass, field
 
@@ -52,6 +53,9 @@ SCHEMA = {
     "required": ["thought", "message", "pick"],
     "additionalProperties": False,
 }
+
+# Saved with every game, so results from different wordings never get mixed up.
+PROMPT_VERSION = hashlib.sha256((RULES + HUMAN_STYLE + TURN + json.dumps(SCHEMA)).encode()).hexdigest()[:8]
 
 
 @dataclass(frozen=True)
