@@ -1,6 +1,7 @@
 """Players. Each one sees only its own view and the chat, and either talks or picks a dot."""
 import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -110,6 +111,14 @@ def reply_schema(chat, must_pick: bool, max_length: int | None = None, thought: 
     return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
+def reply_pattern(chat, must_pick: bool) -> str:
+    """The same format as a fixed pattern, for vLLM. With a schema, small models either fill the reply with
+    blank space or, if blanks are banned, garble their words."""
+    moves = "|".join(reply_schema(chat, must_pick)["properties"]["move"]["enum"])
+    words = r'[^"\\\n]'
+    return (rf'\{{"thought": "{words}{{1,280}}", "move": "({moves})", "message": "{words}{{0,280}}", "pick": [0-7]\}}')
+
+
 def read_reply(text: str) -> dict:
     reply = json.loads(text)
     return reply | {"pick": 0 if reply["move"] == "talk" else reply["pick"]}
@@ -150,20 +159,21 @@ class LocalPlayer:
 
     async def act(self, view, chat, me, must_pick, blocked="") -> dict:
         system, user = prompt(self.setup, view, chat, me, must_pick, blocked)
-        reply = await self.client.post(
-            "/v1/chat/completions",
-            json={
-                "model": self.setup.model,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                "max_tokens": 400 if not self.setup.thinking else 4000,
-                "temperature": 0.8,
-                "chat_template_kwargs": {"enable_thinking": self.setup.thinking},
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {"name": "turn", "schema": reply_schema(chat, must_pick, 280), "strict": True},
-                },
-            },
-        )
+        body = {
+            "model": self.setup.model,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "max_tokens": 400 if not self.setup.thinking else 4000,
+            "temperature": 0.8,
+            "chat_template_kwargs": {"enable_thinking": self.setup.thinking},
+        }
+        if os.environ.get("SAMESKY_SERVER") == "vllm":
+            body["structured_outputs"] = {"regex": reply_pattern(chat, must_pick)}
+        else:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "turn", "schema": reply_schema(chat, must_pick, 280), "strict": True},
+            }
+        reply = await self.client.post("/v1/chat/completions", json=body)
         reply.raise_for_status()
         choice = reply.json()["choices"][0]
         if choice["finish_reason"] != "stop":

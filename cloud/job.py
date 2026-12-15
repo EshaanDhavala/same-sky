@@ -25,8 +25,7 @@ for gpu in range(2):
          "--served-model-name", job["model"], "--port", str(8100 + gpu), "--dtype", "half",
          "--max-model-len", "8192", "--gpu-memory-utilization", "0.9", "--max-num-seqs", "48",
          "--enable-prefix-caching", *thinks,
-         # Without this, small models sometimes fill the whole reply with blank space.
-         "--structured-outputs-config", '{"backend": "xgrammar", "disable_any_whitespace": true}', *job.get("server_args", [])],
+         *job.get("server_args", [])],
         env=os.environ | {"CUDA_VISIBLE_DEVICES": str(gpu)}, stdout=log, stderr=subprocess.STDOUT))
 
 start = time.time()
@@ -58,7 +57,7 @@ for s in job["setups"]:
 
 
 def work(half):
-    env = os.environ | {"PYTHONPATH": str(INPUT), "SAMESKY_RUNS": str(WORK / f"half{half}"),
+    env = os.environ | {"SAMESKY_SERVER": "vllm", "PYTHONPATH": str(INPUT), "SAMESKY_RUNS": str(WORK / f"half{half}"),
                         "SAMESKY_LOCAL_URL": f"http://127.0.0.1:{8100 + half}"}
     subprocess.run([sys.executable, "-c", WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False)
 

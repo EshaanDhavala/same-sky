@@ -26,3 +26,5 @@
 17. **The baseline is the strongest simple model we found,** not the first one. Beating a weak one proves nothing.
 18. **The model trained on human games uses their plain chat format:** no rules prompt, no private thoughts.
     It learns from lost games too, because the goal is to play like people, mistakes included.
+19. **No "thinking" mode for the small model.** With it on, all 40 trial games hit the 4,000-token reply limit
+    before the model finished a turn.

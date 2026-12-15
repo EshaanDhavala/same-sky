@@ -1,6 +1,7 @@
 import asyncio
 import json
 import random
+import re
 
 import numpy as np
 import pytest
@@ -9,7 +10,7 @@ from samesky.boards import CENTER, RADIUS, Board, Dot, generate_board, load_huma
 from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
-from samesky.players import Setup, prompt, read_reply, reply_schema
+from samesky.players import Setup, prompt, read_reply, reply_pattern, reply_schema
 from samesky.score import add_ai, auc, features, paired_gain
 
 
@@ -172,6 +173,14 @@ def test_reply_format_only_offers_legal_moves():
 def test_the_move_decides_even_if_both_fields_are_filled():
     assert read_reply('{"move": "talk", "message": "no, try another", "pick": 4}')["pick"] == 0
     assert read_reply('{"move": "pick", "message": "ok", "pick": 4}') == {"move": "pick", "message": "ok", "pick": 4}
+
+
+def test_the_fixed_pattern_accepts_only_readable_legal_replies():
+    chat = [(0, "hi"), (1, "yo")]
+    good = '{"thought": "we agree", "move": "pick", "message": "ok, the big one", "pick": 4}'
+    assert re.fullmatch(reply_pattern(chat, False), good) and read_reply(good)["pick"] == 4
+    assert not re.fullmatch(reply_pattern([(0, "hi")], False), good)
+    assert not re.fullmatch(reply_pattern(chat, False), good.replace("we agree", 'we "agree'))
 
 
 def test_boards_survive_saving():
