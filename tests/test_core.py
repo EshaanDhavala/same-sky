@@ -12,7 +12,7 @@ from samesky.budget import Budget, OverBudget
 from samesky.game import play
 from samesky.perception import Eyes, describe
 from samesky.players import Setup, prompt, read_reply, reply_pattern, reply_schema
-from samesky.score import add_ai, auc, features, paired_gain
+from samesky.score import add_ai, adds_signal, auc, features, paired_gain
 
 
 class Script:
@@ -146,9 +146,11 @@ def test_a_useful_ai_signal_helps_and_noise_does_not():
     base = np.full(400, 0.3) + rng.normal(0, 0.05, 400)
     assert auc(failed, add_ai(base, failed + rng.normal(0, 1, 400), failed)) > 0.7
     assert auc(failed, add_ai(base, rng.normal(0, 1, 400), failed)) < 0.58
+    assert adds_signal(base, failed + rng.normal(0, 1, 400), failed) < 0.001
+    assert adds_signal(base, rng.normal(0, 1, 400), failed) > 0.01
 
 
-@pytest.mark.parametrize("leak", ["mine is [3]", "look at dot 4", "it is at (+20, -35)", "x is +45"])
+@pytest.mark.parametrize("leak", ["mine is [3]", "look at dot 4", "it is #2", "it is at (+20, -35)", "x is +45"])
 def test_private_notes_never_reach_the_partner(leak):
     x = sorted(BOARD.shared)[0]
     a, b = (Script(say(leak), say("hi"), pick(slot(p, x))) for p in (0, 1))

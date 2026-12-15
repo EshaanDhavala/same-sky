@@ -6,7 +6,7 @@ import numpy as np
 
 from .boards import HumanGame, load_human_games
 from .run import RUNS
-from .score import add_ai, auc, failure_model, features, paired_gain
+from .score import add_ai, adds_signal, auc, failure_model, features, paired_gain
 
 
 def baseline_risk(human: list[HumanGame]) -> np.ndarray:
@@ -23,8 +23,8 @@ def loss_types(lost: list[tuple[frozenset, list[str]]]) -> dict[str, float]:
 
 
 def human_losses(human: list[HumanGame]) -> dict[str, float]:
-    return loss_types([(g.board.shared, [e["data"] for e in g.events if e["action"] == "select"])
-                       for g in human if not g.won])
+    last_picks = [(g, {e["player"]: e["data"] for e in g.events if e["action"] == "select"}) for g in human if not g.won]
+    return loss_types([(g.board.shared, list(picks.values())) for g, picks in last_picks])
 
 
 def compare(tag: str, name: str, human: list[HumanGame], base: np.ndarray) -> dict | None:
@@ -49,6 +49,7 @@ def compare(tag: str, name: str, human: list[HumanGame], base: np.ndarray) -> di
         "ai_risk_alone_auc": round(auc(failed, risk), 3),
         "features_plus_ai_auc": round(auc(failed, both), 3),
         "gain_and_95": [round(v, 3) for v in paired_gain(failed, both, base)],
+        "chance_ai_adds_nothing": round(adds_signal(base, risk, failed), 4),
         "ai_loss_types": loss_types([(boards[g["board"]].shared, g["picks"]) for g in finished if not g["won"]]),
     }
 

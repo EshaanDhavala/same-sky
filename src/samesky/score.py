@@ -1,8 +1,9 @@
 """Scoring: how well does a prediction rank boards by whether people failed them?"""
 import numpy as np
+from scipy.stats import chi2
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 from .boards import Board
@@ -58,6 +59,16 @@ def add_ai(base_risk, ai_risk, failed, rounds: int = 20):
         for fit, held in StratifiedKFold(5, shuffle=True, random_state=r).split(X, failed):
             total[held] += LogisticRegression().fit(X[fit], failed[fit]).predict_proba(X[held])[:, 1]
     return total / rounds
+
+
+def adds_signal(base_risk, ai_risk, failed) -> float:
+    """p-value for "AI risk says nothing beyond the baseline". Cross-validated gains run slightly negative for a
+    useless signal, so this is the fairer check for a small effect. Small means the AI does add something."""
+    logit = np.log(np.asarray(base_risk) / (1 - np.asarray(base_risk)))
+    both = np.column_stack([logit, ai_risk])
+    fit = [LogisticRegression(C=1e6, max_iter=2000).fit(X, failed).predict_proba(X)[:, 1] for X in (both[:, :1], both)]
+    small, full = (2 * log_loss(failed, p, normalize=False) for p in fit)
+    return float(chi2.sf(max(0.0, small - full), 1))
 
 
 def auc(failed, risk) -> float:

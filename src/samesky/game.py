@@ -6,7 +6,7 @@ from .boards import Board
 from .perception import Eyes, describe
 
 MAX_MESSAGES = 16
-PRIVATE = re.compile(r"\[\d\]|\bdot #?\d\b|[(,]\s*[-+]?\d{1,3}\s*[,)]|[-+]\d{2}")  # dot numbers, coordinates
+PRIVATE = re.compile(r"\[\d\]|\bdot \d\b|#\d|[(,]\s*[-+]?\d{1,3}\s*[,)]|[-+]\d{2}")  # dot numbers, coordinates
 
 
 async def play(board: Board, players, eyes: Eyes, seed: int, max_messages: int = MAX_MESSAGES) -> dict:
