@@ -28,3 +28,5 @@
     It learns from lost games too, because the goal is to play like people, mistakes included.
 19. **No "thinking" mode for the small model.** With it on, all 40 trial games hit the 4,000-token reply limit
     before the model finished a turn.
+20. **Fine-tune Qwen3 4B, not its base version.** The base version's stop marker is blank, so it could not learn
+    to end a message. Training now refuses to start if the marker is not unique.
