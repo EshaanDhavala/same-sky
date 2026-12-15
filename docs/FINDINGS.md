@@ -1,0 +1,32 @@
+# Findings
+
+## OneCommon is the main dataset (checked 2026-12-14)
+Two players each see 7 dots, only some shared, and must agree on one shared dot.
+Rerun: `python3 checks/onecommon_check.py`
+
+- 6,760 human games on 6,759 different boards. Humans succeed 76.8% of the time.
+- Success by number of shared dots: 4 shared 65.8%, 5 shared 77.0%, 6 shared 87.0%.
+- Simple board features predict success on held-out boards with AUC 0.657. **This is the number to beat.**
+- Each board was played about once, so we cannot measure the best possible score.
+
+## PhotoBook tests one human weakness, not difficulty (checked 2026-12-14)
+Rerun: `python3 checks/photobook_check.py`
+
+- 2,502 games, but only 300 different rounds, each played by a median of 82 pairs. 95.3% of marks are correct.
+- When a shared photo is highlighted for both players, they get it wrong 2.3% of the time.
+  When it is highlighted for only one of them, 37.6%.
+- Difficulty first looked very consistent across pairs (split-half 0.94). That was mostly the effect above.
+  Inside each group it drops to 0.25-0.30, too weak for predicting difficulty puzzle by puzzle.
+
+## Local models (checked 2026-12-14)
+Rerun: `python3 checks/local_play_smoke.py` (needs Ollama running)
+
+- llama3.2 3B on the M3: about 30 seconds a game, 8 tokens/second, on battery.
+- It won 0 of 12 games, with 5 malformed replies. The loop works; that model with that prompt does not.
+
+## Closest existing work found
+- arXiv 2509.03805: three AI models play PhotoBook against themselves, compared to humans overall.
+  No training, no puzzle-level difficulty, no prediction of human outcomes.
+- arXiv 2606.28514 (GPTNT): AI pairs on Keep Talking and Nobody Explodes. Benchmark only.
+- arXiv 2410.02829: LLM play tracks human difficulty in Wordle and Slay the Spire. Single player.
+- arXiv 2310.17140 and 2109.05042: AI partners on OneCommon. They aim to win, not to fail like people.
