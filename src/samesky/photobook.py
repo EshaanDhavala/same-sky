@@ -23,7 +23,8 @@ your partner's set. Three of your photos are marked DECIDE. For each of those, f
 partner's set has that same photo. Your partner has three of their own to decide. You win only if both of you get \
 all three right.
 
-Talk the way people chat: one short message, about one photo at a time, describing what is in it. Many photos \
+Talk the way people chat: short messages, one photo at a time. Ask about your photos as questions, like "do you \
+have a man on a red bike?", and when your partner asks you something, answer yes or no first. Many photos \
 are only in one set, and some look alike, so check the details before you say yes, and say no if it does not match. \
 The bracketed numbers are private and your partner's are different, so never mention them."""
 
@@ -110,7 +111,7 @@ async def play_round(rnd: Round, captions: dict[int, str], ask, seed: int) -> di
         lines = "\n".join(f"{'You' if p == who else 'Partner'}: {m}" for p, m in chat)
         return TURN.format(view=views[who], chat=lines or "(nobody has spoken yet)", ask=request)
 
-    talk = {"thought": {"type": "string", "maxLength": 280}, "message": {"type": "string", "minLength": 1, "maxLength": 160},
+    talk = {"thought": {"type": "string", "maxLength": 280}, "message": {"type": "string", "minLength": 1, "maxLength": 160, "digits": False},
             "done": {"type": "boolean"}}
     while len(chat) < MAX_MESSAGES and not (all(done) and len(chat) >= 2):
         reply = await ask(RULES, shown(me, blocked + TALK), talk)
@@ -139,7 +140,10 @@ def reply_regex(fields: dict) -> str:
     def value(f):
         if "enum" in f:
             return '"(' + "|".join(f["enum"]) + ')"'
-        return "(true|false)" if f["type"] == "boolean" else rf'"[^"\\\n\[\]]{{1,{f["maxLength"]}}}"'
+        if f["type"] == "boolean":
+            return "(true|false)"
+        banned = r'"\\\n\[\]' + ("" if f.get("digits", True) else "0-9")  # no digits means no photo numbers
+        return rf'"[^{banned}]{{1,{f["maxLength"]}}}"'
     return r"\{" + ", ".join(f'"{name}": {value(f)}' for name, f in fields.items()) + r"\}"
 
 

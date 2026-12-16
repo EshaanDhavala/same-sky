@@ -52,6 +52,9 @@ def test_fixed_pattern_accepts_only_valid_replies():
     assert re.fullmatch(reply_regex(fields), json.dumps(good))
     assert not re.fullmatch(reply_regex(fields), json.dumps(good | {"photo_1": "c"}))
     assert not re.fullmatch(reply_regex(fields), json.dumps(good | {"message": ""}))
+    fields["message"]["digits"] = False
+    assert re.fullmatch(reply_regex(fields), json.dumps(good))
+    assert not re.fullmatch(reply_regex(fields), json.dumps(good | {"message": "photo 3"}))
 
 
 def test_instructions_do_not_give_the_trap_away():

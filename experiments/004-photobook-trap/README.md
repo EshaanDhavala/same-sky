@@ -6,7 +6,7 @@ of them, 38%. The other person has the photo, but says "no" or never mentions it
 
 **Question:** do AI pairs make that same mistake?
 
-Two copies of untrained `Qwen3.5-4B` play the 300 different rounds people played. Photos are described in words, using
+Two copies of untrained `Qwen3-14B` (a compressed version that fits Kaggle's GPUs) play the 300 different rounds people played. Photos are described in words, using
 three captions people wrote for each one (COCO). 20 rounds are for practice. The other 280 are the real test.
 
 **How it is scored**, decided before the real rounds were played:
@@ -24,9 +24,22 @@ alone, while people played five in a row. This model has never seen human games 
 
 ## Practice rounds
 
-- First try: the AI said "yes, I have that one" to almost everything, and was wrong on 68% of photos that were not
-  shared (people: 2%). It could play, but not well enough to learn anything from.
-- The instructions now ask it to check details before saying yes and to keep messages short. They do not mention that a
-  photo can be marked for one player only, because people were not told that either. A test guards this.
+Each try used the same 20 practice rounds. Wrong answers in finished rounds, where people are
+at 2% for both kinds:
 
-Run: `python play.py` for practice on a laptop.
+| Try | Model | Marked for both | Not shared | What the chats showed |
+|---|---|---|---|---|
+| 1 | Qwen3.5 4B | 9% | 68% | Says "yes, I have that one" to almost everything |
+| 2 | Qwen3.5 4B, told to check details | 22% | 31% | Ignores answers its partner just gave (stopped after 16 rounds) |
+| 3 | Qwen3 14B, one final question per photo | 3% | 31% | Describes photos without asking, and the partner echoes them back |
+| 4 | Same, told to ask questions and answer yes or no first | | | |
+
+In try 3, 10 of 60 rounds broke off because a player kept quoting photo numbers. Digits are now blocked in messages.
+
+**Try 4 is the last one**, decided before running it. If it is wrong on more than 25% of either kind, the real rounds are
+not played and the answer is "cannot tell with the free models we have".
+
+The instructions never mention that a photo can be marked for one player only, because people were not told that either.
+A test guards this.
+
+Run: `python cloud/launch.py pull photobook-trial2`, then `python run.py photobook-trial2`. Real rounds: tag `photobook`.
