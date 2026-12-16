@@ -15,16 +15,19 @@ AUC, with the 95% interval above zero.
   board facts already say. More games will not help. Done.
 
 ## Running now
-Nothing.
+**007, the locked test, first half (approved by the owner 2026-12-15).** Kaggle job `locked-a`, slot `-2`: the 003 AI plays
+737 locked boards, 50 games each. The other 734 (`test-b`) stay locked for a bigger model. When `same-sky-games-2` is COMPLETE:
 
-## Waiting on the owner
-Phase 3's bar was missed, so the owner picks what comes next:
+1. `.venv/bin/python cloud/launch.py pull locked-a -2`. Expect 36,850 games. Read a few chats.
+2. `SAMESKY_OPEN_TEST=test-a .venv/bin/python experiments/007-locked-test-a/run.py`. It only scores once.
+3. Write it up in that README and in `FINDINGS.md`, hit or miss.
 
-1. **Open the locked test once and close phase 3 (recommended).** Use the 003 setup: `tuned-v2`, temperature 1.0, 50
-   games a board, same score and bar. Expect a miss on the +0.03 bar. It would settle whether the AI alone really
-   predicts human failure on boards nobody has looked at. About 3.6 free GPU hours. Write the rules down first.
-2. **Try a bigger model first.** Free, but needs most of a week's GPU hours, so after the reset on 2026-12-19 (UTC).
-3. **Switch to the plan's fallback now:** "why AI playtesters miss what confuses people". 006 is a start.
+## After that (the owner's plan)
+1. After the GPU reset on 2026-12-19 (UTC), train a bigger AI on the same human games and tune it on dev only. Small
+   trial first. It has to fit in free GPU hours.
+2. If it clears the bar on dev, ask the owner before opening `test-b`.
+3. If it misses, sit down with the owner: is there another way to make this work, or does the project become "why AI
+   playtesters miss what confuses people"? 006 is a start on that.
 
 ## Ask the owner before
 Spending money or using a new API key, opening the locked test boards, contacting anyone, publishing the trained

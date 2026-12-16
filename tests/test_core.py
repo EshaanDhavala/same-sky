@@ -127,7 +127,14 @@ def test_budget_stops_spending():
 
 def test_test_split_is_locked(monkeypatch):
     monkeypatch.delenv("SAMESKY_OPEN_TEST", raising=False)
-    with pytest.raises(PermissionError):
+    for half, other in (("test-a", "test-b"), ("test-b", "test-a")):
+        monkeypatch.delenv("SAMESKY_OPEN_TEST", raising=False)
+        with pytest.raises(PermissionError):
+            load_human_games(half)
+        monkeypatch.setenv("SAMESKY_OPEN_TEST", other)  # opening one half must not open the other
+        with pytest.raises(PermissionError):
+            load_human_games(half)
+    with pytest.raises(ValueError):
         load_human_games("test")
     assert split_of("S_abc") == split_of("S_abc")
 

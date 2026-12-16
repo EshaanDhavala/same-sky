@@ -43,7 +43,8 @@ Run the first four contenders on dev.
 
 ### 3. Make it fail like a person
 Tune the handicaps, then fine-tune the small model. Run PhotoBook's highlight trap as a side test.
-Choose the final setup on dev, then open the locked test **once**.
+Choose the final setup on dev, then open the locked test **once**. (Changed 2026-12-15: it is split in two
+halves, one for the current AI and one kept for a bigger one. Each is opened once.)
 - **Done when:** the locked result is written up, whatever it says. The project is resume-ready here.
 
 ### 4. Same Sky, with real people

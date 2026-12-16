@@ -34,3 +34,5 @@
     on the human answers would flatter the result.
 22. **PhotoBook's real rounds were not played,** because the free models failed a limit set beforehand. A trap result
     from players who cannot play the game would mean nothing.
+23. **The locked boards are opened in two halves.** The owner wants to test today's AI now and a bigger one later. Each
+    gets boards it has never touched. The price is a wider margin of error on each test.

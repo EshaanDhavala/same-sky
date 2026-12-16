@@ -57,16 +57,19 @@ def _board(scenario: dict) -> Board:
 
 
 def split_of(board_id: str) -> str:
-    """Stable split by board: about 67% train, 11% dev, 22% test."""
+    """Stable split by board: about 67% train, 11% dev, 22% test. The test boards come in two halves, so a later
+    model can still be tested on boards nobody has opened."""
     n = int(hashlib.sha256(f"same-sky-v1:{board_id}".encode()).hexdigest(), 16) % 6760
-    return "train" if n < 4500 else "dev" if n < 5260 else "test"
+    if n < 5260:
+        return "train" if n < 4500 else "dev"
+    return "test-a" if hashlib.sha256(f"same-sky-test-half:{board_id}".encode()).digest()[0] % 2 else "test-b"
 
 
 def load_human_games(split: str) -> list[HumanGame]:
-    if split not in {"train", "dev", "test"}:
+    if split not in {"train", "dev", "test-a", "test-b"}:
         raise ValueError(split)
-    if split == "test" and os.environ.get("SAMESKY_OPEN_TEST") != "yes":
-        raise PermissionError("The test boards are locked until phase 3 is done. See docs/PLAN.md.")
+    if split.startswith("test") and os.environ.get("SAMESKY_OPEN_TEST") != split:
+        raise PermissionError(f"{split} is locked. Each half can be opened once, with the owner's OK. See docs/PLAN.md.")
     games = []
     for t in json.loads((RAW / "final_transcripts.json").read_text()):
         if t["outcome"]["reward"] not in (0, 1) or split_of(t["scenario"]["uuid"]) != split:

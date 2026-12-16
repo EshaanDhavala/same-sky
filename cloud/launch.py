@@ -84,7 +84,8 @@ def push(job_path: str) -> None:
         boards = [generate_board(seed, 4 + seed % 3) for seed in range(*job.pop("generated"))]
     else:
         # Boards only. Whether people won is never sent, so a player cannot see the answer.
-        boards = [g.board for g in load_human_games("dev")[slice(*job.pop("dev_boards"))]]
+        # "split" is dev unless the job says otherwise. The locked halves also need SAMESKY_OPEN_TEST, see boards.py.
+        boards = [g.board for g in load_human_games(job.pop("split", "dev"))[slice(*job.pop("dev_boards", [None]))]]
     job["boards"] = [b.to_json() for b in boards]
     source = ROOT / "src" / "samesky"
     names = tuple(name + job.get("slot", "") for name in GAMES)
