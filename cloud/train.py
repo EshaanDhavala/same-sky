@@ -81,7 +81,8 @@ model = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float1
 # Base models can ship with a blank stop marker, identical to thousands of unused tokens. A model cannot learn to
 # stop with one of those: it picks between the copies at random and rambles.
 with torch.no_grad():
-    table = F.normalize(model.get_input_embeddings().weight.float(), dim=1)
+    table = model.get_input_embeddings().weight.cpu().float()  # not on the GPU: a bigger model leaves no room there
+    table /= table.norm(dim=1, keepdim=True).clamp(min=1e-12)
     twins = int((table @ table[END] > 0.95).sum()) - 1
     del table
 assert twins == 0, f"the stop marker looks the same as {twins} other tokens, use another model"
