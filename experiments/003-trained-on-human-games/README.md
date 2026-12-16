@@ -49,3 +49,25 @@ its AUC climbs with more games (1 game 0.552, 2 games 0.577, 5 games 0.608, 10 g
 So the same model plays 50 fresh games a board, tag `tuned-v2-50`. Fixed before running: same model, boards,
 scoring and bar, and it is scored once at 50 games. Because we chose this after seeing a result on the same
 boards, a pass here would be a reason to try the locked test, not proof.
+
+## Result with 50 games a board: still a miss, with a clearer signal
+
+All 38,700 games finished, 50 on each of the 774 boards. Scored once, under the rules above.
+
+| | 10 games a board | 50 games a board |
+|---|---|---|
+| AI win rate (people: 78%) | 50% | 49% |
+| AI risk alone (AUC) | 0.631 | **0.667** |
+| Board features alone (AUC) | 0.667 | 0.667 |
+| Gain from adding AI to features | +0.003 (95% -0.011 to +0.018) | **+0.011** (95% -0.008 to +0.031) |
+| Does it add any signal? (p-value) | 0.036 | 0.0024 |
+
+- **The bar is missed on both counts.** We needed a gain of 0.03 with the interval above zero. We got 0.011, and the
+  interval includes zero.
+- **The signal itself is real, not luck (p = 0.0024).** It is just small once board features are known.
+- Simply watching the AI play predicts human failure as well as our best board-features model, which learned directly
+  from 4,514 boards with known outcomes. Nobody told the AI which boards are hard. But it learned from human games on
+  the same 4,289 train boards, so it is not a "no data needed" method.
+- The gap that remains: when both miss, the AI more often picks a different shared dot (38% of its losses, people 26%),
+  and people more often pick a dot their partner does not have (59%, AI 48%).
+- These are the dev boards, seen many times. The locked test boards stay closed.
