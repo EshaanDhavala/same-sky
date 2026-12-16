@@ -1,13 +1,9 @@
-"""Play the trained model against itself on our own boards, on this laptop, and save the games for the website.
+"""Play a trained model against itself on our own boards, on this laptop. A free way to read its chats.
 
-    python web/make_games.py data/models/tuned-v2/merged     needs: pip install torch transformers
-
-Takes the first 12 boards in order, so the page shows wins and losses as they come, not picked highlights.
+    python checks/laptop_games.py data/models/tuned-v2/merged     needs: pip install torch transformers
 """
 import asyncio
-import json
 import sys
-from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -38,15 +34,8 @@ class LaptopPlayer:
         return read_act(tok.decode(out[0][ids.input_ids.shape[1]:], skip_special_tokens=True))
 
 
-games = []
 for seed in range(GAMES):
     board = generate_board(seed, 4 + seed % 3)
     player = LaptopPlayer()
     game = asyncio.run(play(board, (player, player), Eyes(), seed))
-    games.append({"views": board.to_json()["views"], "shared": len(board.shared), "won": game["won"],
-                  "events": [{k: e[k] for k in ("player", "action", "data")} for e in game["events"]]})
     print(seed, "won" if game["won"] else "lost", [e["data"] for e in game["events"]], flush=True)
-
-about = (f"A small AI trained on real human games plays both sides. These are its first {GAMES} games on boards we "
-         "made ourselves, wins and losses included.")
-(Path(__file__).parent / "games.json").write_text(json.dumps({"about": about, "games": games}, ensure_ascii=False))

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Sky with a friend</title>
+<meta name="description" content="Call a friend, open one link each, and talk your way to the same star.">
+<meta property="og:title" content="Same Sky with a friend">
+<meta property="og:description" content="Call a friend, open one link each, and talk your way to the same star.">
+<meta property="og:image" content="https://eshaandhavala.github.io/same-sky/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2b33">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Same Sky</a><div><a href="./#found">Result</a><a href="./#skies">All skies</a><a href="https://github.com/EshaanDhavala/same-sky">Code</a></div></nav>
+<main>
+<section class="open setup" id="setup" hidden>
+  <div class="say">
+  <h1>Play with a friend</h1>
+  <ol class="steps">
+    <li><h2>Send your friend this link</h2>
+      <p class="row"><input id="friend-link" readonly aria-label="Link for your friend"><button id="copy">Copy</button><button id="share" hidden>Share</button></p></li>
+    <li><h2>Call them, or sit back to back</h2><p>You’ll talk out loud. No peeking at each other’s screen.</p></li>
+    <li><h2>Open your own seat</h2><p class="row"><a class="button main" id="my-link" href="#">Take my seat</a></p></li>
+  </ol>
+  <p class="fine">There are no accounts, and nothing you do is sent or saved.</p>
+  </div>
+  <figure class="stage"><svg id="setup-plate" viewBox="0 0 430 430"></svg><figcaption>What you see, and what your friend sees, lined up. During the game you only get your own half of this.</figcaption></figure>
+</section>
+
+<section class="open table" id="table" hidden>
+  <div class="say">
+    <p class="row"><strong id="round"></strong></p>
+    <ol class="pips" id="pips"></ol>
+    <div id="talk-step">
+      <h1 class="mid">Find a star you both have</h1>
+      <p>You each see 7 stars, and 4 to 6 of them are the same. Your friend’s view is shifted, so “top left” may not mean the same place for both of you. Size and shade do match.</p>
+      <p>Agree on one star, then click it.</p>
+    </div>
+  </div>
+  <div class="after">
+    <p class="row"><button class="main" id="confirm" hidden>Lock in this star</button></p>
+    <div id="word-step" tabindex="-1" hidden>
+      <p>Your secret word</p>
+      <p class="secret" id="my-word"></p>
+      <p>Once you’ve both locked in, say your words out loud. Which one did your friend say?</p>
+      <div class="words-grid" id="their-words"></div>
+    </div>
+    <div id="end-step" aria-live="polite" hidden>
+      <p class="verdict" id="verdict"></p>
+      <p id="verdict-detail"></p>
+      <p class="row"><button class="main" id="onward"></button></p>
+    </div>
+  </div>
+  <figure class="stage"><svg id="my-plate" viewBox="0 0 430 430"></svg><figcaption id="my-caption"></figcaption></figure>
+</section>
+<noscript><p>This game needs JavaScript.</p></noscript>
+</main>
+<script type="module" src="js/friend.js"></script>
+</body>
+</html>

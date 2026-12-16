@@ -3,38 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Same Sky</title>
-<meta name="description" content="Two players, two overlapping views of the same sky. Watch AI pairs try to find a star they share.">
+<title>Same Sky: does AI get stuck where people do?</title>
+<meta name="description" content="I trained a small AI on real human puzzle games and tested whether the puzzles it fails are the ones people fail. Take its seat, play with a friend, and see what I found.">
+<meta property="og:title" content="Same Sky: does AI get stuck where people do?">
+<meta property="og:description" content="Take an AI’s seat in a two-player star puzzle, then see whether its failures predict ours.">
+<meta property="og:image" content="https://eshaandhavala.github.io/same-sky/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2b33">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="data/boards.json" as="fetch" crossorigin>
 </head>
 <body>
-<header>
-  <h1>Same Sky</h1>
-  <p>Two players see overlapping photos of the same sky. They can only chat. If both pick the same star, they win.</p>
-</header>
+<a class="skip" href="#play">Skip to the game</a>
+<nav>
+  <a class="brand" href="./">Same Sky</a>
+  <div>
+    <a href="#found">Result</a>
+    <a href="#skies">All skies</a>
+    <a href="friend.html">Play with a friend</a>
+    <a href="https://github.com/EshaanDhavala/same-sky">Code</a>
+  </div>
+</nav>
+
 <main>
-  <section class="plates" aria-label="What each player sees">
-    <figure><svg id="plate0" viewBox="0 0 430 430" role="img"></svg><figcaption>Player A</figcaption></figure>
-    <figure><svg id="plate1" viewBox="0 0 430 430" role="img"></svg><figcaption>Player B</figcaption></figure>
-  </section>
-  <section class="side">
-    <div class="bar">
-      <label>Game <select id="game"></select></label>
-      <button id="reveal" aria-pressed="false">Show shared stars</button>
+<section class="open" id="play">
+  <div class="say">
+    <h1>Does AI get stuck where people do?</h1>
+    <p class="lead">Two players each see part of the same sky and can only chat. If both pick the same star, they win. I trained a small AI on real human games to see if it fails the same skies people do.</p>
+    <h2 class="small">Take the AI’s seat. This is a real chat between two copies of it. It calls the stars “dots”.</h2>
+    <ol class="chat" id="seat-chat" aria-live="polite"></ol>
+    <p class="ask" id="seat-ask">Your partner picked a star. Which one? Click it.</p>
+  </div>
+  <div class="after">
+    <div id="seat-result" aria-live="polite" hidden>
+      <p class="verdict" id="seat-verdict"></p>
+      <p id="seat-detail"></p>
+      <p class="tally" id="seat-score"></p>
     </div>
-    <ol id="chat" aria-live="polite"></ol>
-    <p id="result" hidden></p>
-    <div class="bar">
-      <button id="play" class="main">Play</button>
-      <button id="step">Next message</button>
-      <button id="restart">Start over</button>
+    <p class="row"><button id="seat-next">Skip this one</button></p>
+  </div>
+  <figure class="stage">
+    <svg id="seat-plate" viewBox="0 0 430 430"></svg>
+    <figcaption id="seat-caption"></figcaption>
+  </figure>
+</section>
+
+<section class="pair-up">
+  <div>
+    <h2>Play it with a friend</h2>
+    <p>Send a link, call each other, and talk your way to the same star. Five skies, about five minutes. No sign-up, and nothing you do is recorded.</p>
+  </div>
+  <a class="button main" href="friend.html">Start a game</a>
+</section>
+
+<section class="found" id="found">
+  <header>
+    <h2>What I found</h2>
+    <p class="lead">The AI’s failures do predict human failures. They don’t clearly beat simple facts about the board.</p>
+  </header>
+  <div class="chart-block big">
+    <div class="words">
+      <h3>People struggled on the boards the AI lost</h3>
+      <p>The AI played 737 boards it had never seen, 50 times each. I sorted them by how often it lost, then checked how often people had failed the same boards.</p>
+      <p>Nobody told the AI which boards were hard.</p>
     </div>
-  </section>
+    <figure>
+      <div class="plot"><svg id="fifths" role="img" aria-label="Share of people who failed, by how often the AI lost: 10, 14, 25, 29 and 49 percent from safest to riskiest fifth"></svg><div class="tip" hidden></div></div>
+      <figcaption>Share of people who failed, from the boards the AI lost least to the ones it lost most.</figcaption>
+      <details id="fifths-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+  <div class="chart-block">
+    <div class="words">
+      <h3>It missed the bar I set</h3>
+      <p>Simple facts, like how many stars are shared, already predict a lot. They score 0.682 and the AI scores 0.695, where 0.5 is guessing.</p>
+      <p>Before opening the locked test I decided that adding the AI to those facts had to gain at least 0.03, with the whole likely range above zero. It gained 0.020, and the range still includes zero.</p>
+    </div>
+    <figure>
+      <div class="plot"><svg id="gains" role="img" aria-label="How much each AI added to simple board facts. None reached the bar of 0.03."></svg><div class="tip" hidden></div></div>
+      <figcaption>How much each AI added to simple board facts. Lines show the 95% range.</figcaption>
+      <details id="gains-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+  <div class="chart-block">
+    <div class="words">
+      <h3>One AI game tells you almost nothing</h3>
+      <p>With a single game per board the AI barely beats guessing. The signal only shows up when it plays the same board many times.</p>
+      <p>More games won’t close the gap, though. At 50 the AI’s ratings are already steady. They mostly repeat what the simple facts say.</p>
+    </div>
+    <figure>
+      <div class="plot"><svg id="climb" role="img" aria-label="Score rises from 0.55 with one game per board to 0.67 with fifty"></svg><div class="tip" hidden></div></div>
+      <figcaption>Score on 774 practice boards. 0.5 is guessing, 1.0 is perfect.</figcaption>
+      <details id="climb-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+</section>
+
+<section class="skies" id="skies">
+  <header>
+    <h2>Every sky, by how often the AI lost</h2>
+    <p class="lead">Each dot is one of <span id="site-boards">400</span> skies I generated. The AI played <span id="site-games">20,000</span> games on them. Pick one to see where it looked.</p>
+    <ul class="legend"><li class="shared4">4 shared stars</li><li class="shared5">5 shared</li><li class="shared6">6 shared</li></ul>
+  </header>
+  <div class="plot"><svg id="field" tabindex="0" role="img" aria-label="Skies sorted by how often AI pairs lost them. Use the left and right arrow keys to move between skies."></svg><div class="tip" id="field-tip" hidden></div></div>
+  <p class="row"><button id="sky-easy">Show an easy one</button><button id="sky-hard">Show a hard one</button><button id="sky-any">Any sky</button></p>
+  <div class="look" aria-live="polite">
+    <div class="plates">
+      <figure><svg id="sky-0" viewBox="0 0 430 430"></svg><figcaption>Player A</figcaption></figure>
+      <figure><svg id="sky-1" viewBox="0 0 430 430"></svg><figcaption>Player B</figcaption></figure>
+    </div>
+    <div class="side">
+      <h3 id="sky-title"></h3>
+      <p id="sky-facts"></p>
+      <div class="row tabs" id="sky-games" role="group" aria-label="Games on this sky"></div>
+      <ol class="chat" id="sky-chat"></ol>
+      <p class="ask" id="sky-end"></p>
+    </div>
+  </div>
+</section>
+
+<section class="harder" id="harder">
+  <div class="words">
+    <h2>Which sky is harder?</h2>
+    <p class="lead">Here both views are lined up, which the players never get to see. Faded stars are visible to only one of them.</p>
+    <p class="ask" id="harder-said" aria-live="polite"></p>
+    <p id="harder-why"></p>
+    <p class="row"><button class="main" id="harder-next" hidden>Next pair</button></p>
+  </div>
+  <div class="choices">
+    <button class="choice" id="harder-0"><svg viewBox="0 0 430 430"></svg><span class="loss"></span></button>
+    <button class="choice" id="harder-1"><svg viewBox="0 0 430 430"></svg><span class="loss"></span></button>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <h2>How I tested it</h2>
+  <div class="facts">
+    <div><h3>Trained on people</h3><p>Qwen3 4B, fine-tuned on 4,289 human games, lost ones included. It sees “small, dark gray” rather than exact numbers, because people do too.</p></div>
+    <div><h3>Rules first</h3><p>I wrote down the score, the bar and the boards before each run. The final boards stayed locked until the end and were scored once.</p></div>
+    <div><h3>Misses count</h3><p>My first trained model never learned to stop talking, so I threw its games out. An untrained AI showed no signal at all. Both are in the repo.</p></div>
+    <div><h3>Still open</h3><p>A bigger AI is next. If it does better on the practice boards, it gets a second set of 734 boards that nobody has opened yet.</p></div>
+  </div>
+  <p class="fine">Human games come from <a href="https://github.com/Alab-NII/onecommon">OneCommon</a> by Takuma Udagawa and Akiko Aizawa. Every sky on this page is one I generated, and every chat here was written by the AI, not a person.</p>
+</section>
 </main>
-<footer id="about"></footer>
-<script src="viewer.js" type="module"></script>
+<footer><p>Made by <a href="https://eshaandhavala.github.io/">Eshaan Dhavala</a>. <a href="https://github.com/EshaanDhavala/same-sky">Code and every experiment</a>.</p></footer>
+<script type="module" src="js/seat.js"></script>
+<script type="module" src="js/charts.js"></script>
+<script type="module" src="js/skies.js"></script>
+<script type="module" src="js/harder.js"></script>
 </body>
 </html>
