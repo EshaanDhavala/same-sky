@@ -201,3 +201,17 @@ def test_losses_are_sorted_by_how_many_picks_were_shared():
     shared = frozenset("ab")
     kinds = loss_types([(shared, ["a", "b"]), (shared, ["a", "x"]), (shared, ["x", "y"]), (shared, ["b", "y"])])
     assert kinds == {"both_shared_but_different": 0.25, "one_pick_not_shared": 0.5, "neither_pick_shared": 0.25}
+
+
+def test_a_run_split_in_two_never_repeats_a_game(monkeypatch, tmp_path):
+    import samesky.run as runner
+
+    async def fake_play(board, players, eyes, seed):
+        return {"board": board.id, "seed": seed, "won": True, "finished": True}
+
+    monkeypatch.setattr(runner, "play", fake_play)
+    monkeypatch.setattr(runner, "RUNS", tmp_path)
+    boards, setup = [generate_board(s, 5) for s in range(2)], Setup("x", model="local", tuned=True)
+    one = runner.run(setup, boards, 3, cap=0, tag="a")
+    two = runner.run(setup, boards, 3, cap=0, tag="b", first=3)
+    assert sorted({g["seed"] for g in one}) == [0, 1, 2] and sorted({g["seed"] for g in two}) == [3, 4, 5]

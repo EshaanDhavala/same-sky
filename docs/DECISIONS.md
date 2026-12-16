@@ -36,3 +36,5 @@
     from players who cannot play the game would mean nothing.
 23. **The locked boards are opened in two halves.** The owner wants to test today's AI now and a bigger one later. Each
     gets boards it has never touched. The price is a wider margin of error on each test.
+24. **The bigger AI is Qwen3 14B, the biggest we have shown can train on Kaggle's free GPUs.** It is the last model
+    version we try on the dev boards. Trying until one passes would only find luck.

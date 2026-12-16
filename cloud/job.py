@@ -58,16 +58,17 @@ from samesky.run import run
 job, half = json.load(open(sys.argv[1])), int(sys.argv[2])
 boards = [Board.from_json(b) for b in job["boards"]][half::2]
 setups = [dict(s, eyes=Eyes(**s.get("eyes", {}))) for s in job["setups"]]
+first = job.get("first_seed", 0)
 # Play a few games first, and stop before wasting hours if they look broken.
 for s in setups:
-    games = run(Setup(model=job["model"], **s), boards[:20], 1, cap=0, tag=job["tag"], parallel=20)
+    games = run(Setup(model=job["model"], **s), boards[:20], 1, cap=0, tag=job["tag"], parallel=20, first=first)
     done = [g for g in games if g["finished"]]
     wins, talk = sum(g["won"] for g in done), sum(g["messages"] for g in done) / max(1, len(done))
     print(f"test batch: {len(done)} of {len(boards[:20])} finished, {wins} won, {talk:.1f} messages each", flush=True)
     if len(done) < 0.7 * len(boards[:20]) or wins < 0.15 * len(done) or talk > 12:
         sys.exit(f"{s['name']} looks broken, stopping")
 for s in setups:
-    run(Setup(model=job["model"], **s), boards, job["repeats"], cap=0, tag=job["tag"], parallel=40)
+    run(Setup(model=job["model"], **s), boards, job["repeats"], cap=0, tag=job["tag"], parallel=40, first=first)
 """
 
 # The PhotoBook side test (experiment 004): same idea, different game.

@@ -17,14 +17,21 @@ AUC, with the 95% interval above zero.
   predict human failure: 0.695 (0.651 to 0.736). Done. The other half, `test-b`, is still locked.
 
 ## Running now
-Nothing.
+Nothing. Waiting for the free GPU hours to reset on 2026-12-19 at 00:00 UTC (Friday the 18th, 6pm Central).
 
-## Next (the owner's plan)
-1. After the GPU reset on 2026-12-19 (UTC), train a bigger AI on the same human games and tune it on dev only. Small
-   trial first. It has to fit in free GPU hours.
-2. If it clears the bar on dev, ask the owner before opening `test-b`.
-3. If it misses, sit down with the owner: is there another way to make this work, or does the project become "why AI
-   playtesters miss what confuses people"? 006 is a start on that.
+## Next: experiment 008, a bigger AI (the owner approved this plan on 2026-12-15)
+Rules are fixed in `experiments/008-bigger-ai/README.md`. Small trials showed it trains and plays on Kaggle. Needs about
+22 of the 30 weekly hours, so do nothing else big that week. Job files are in `data/jobs/` on the owner's laptop.
+
+1. `.venv/bin/python cloud/launch.py train data/jobs/big-v1.json`. About 5 hours. Slot `-big`, so `tuned-v2` is not overwritten.
+2. `.venv/bin/python cloud/launch.py pull-train big-v1 -big`. Check that the held-out loss beats the 4B's 1.861.
+3. `.venv/bin/python cloud/launch.py push data/jobs/big-50a.json`. About 9 hours. It plays 20 boards first and stops if they look broken.
+4. `.venv/bin/python cloud/launch.py pull big-50a -2` and read some chats. Pull before step 5, which overwrites it.
+5. The same with `big-50b`, then `.venv/bin/python experiments/008-bigger-ai/run.py`. Score once, write it up.
+
+- If it passes: ask the owner before opening `test-b`, the last locked boards (734).
+- If it misses: stop making new model versions. Sit down with the owner: is there a truly different idea, or does the
+  project become "why doesn't this work"? 006 is a start on that.
 
 ## Ask the owner before
 Spending money or using a new API key, opening the locked test boards, contacting anyone, publishing the trained
@@ -32,8 +39,8 @@ model or anyone else's data, or changing what the project is about. Everything e
 
 ## Lessons that cost us time
 - Run a small trial and read the chats before any big run. A broken model once used 11 GPU hours.
-- Kaggle gives 30 free GPU hours a week, resetting 2026-12-19 (UTC). Check with `.venv/bin/kaggle quota`. 2.8 were
-  left just after midnight on 2026-12-16, with nothing running.
+- Kaggle gives 30 free GPU hours a week, resetting 2026-12-19 (UTC). Check with `.venv/bin/kaggle quota`. 2.2 were
+  left at 1am on 2026-12-16, with nothing running.
 - Kaggle blocks us for a few minutes if we ask it things too often. Check every 4 minutes at most.
 - The laptop is slow: about a minute per PhotoBook round. Use a short Kaggle trial instead (about 0.3 hours).
 - Laptop tests are free: `web/make_games.py` plays the trained model on this machine.

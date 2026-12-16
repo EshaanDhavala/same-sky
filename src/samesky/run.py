@@ -25,14 +25,14 @@ def _client(setup: Setup):
     return httpx.AsyncClient(base_url=LOCAL_URL, timeout=600)
 
 
-async def _run(setup: Setup, boards, repeats: int, budget: Budget, out: Path, parallel: int):
+async def _run(setup: Setup, boards, seeds: range, budget: Budget, out: Path, parallel: int):
     done = set()
     if out.exists():
         saved = [json.loads(line) for line in out.open()]
         if any(g.get("prompt") != PROMPT_VERSION or g["setup"] != asdict(setup) for g in saved):
             raise ValueError(f"{out} was made with a different prompt or setup. Use a new tag or name.")
         done = {(g["board"], g["seed"]) for g in saved}
-    todo = [(b, s) for s in range(repeats) for b in boards if (b.id, s) not in done]
+    todo = [(b, s) for s in seeds for b in boards if (b.id, s) not in done]
     gate, errors, over = asyncio.Semaphore(parallel), [], False
     async with _client(setup) as client:
         with out.open("a") as f:
@@ -63,16 +63,18 @@ async def _run(setup: Setup, boards, repeats: int, budget: Budget, out: Path, pa
     return errors, over
 
 
-def run(setup: Setup, boards, repeats: int, cap: float, tag: str, parallel: int = 24) -> list[dict]:
-    """Returns every saved game for these boards. `cap` is dollars for this call."""
+def run(setup: Setup, boards, repeats: int, cap: float, tag: str, parallel: int = 24, first: int = 0) -> list[dict]:
+    """Returns the saved games for these boards. `cap` is dollars for this call. Game numbers start at `first`, so
+    a long run can be split over two sessions without playing the same game twice."""
+    seeds = range(first, first + repeats)
     folder = RUNS / tag
     folder.mkdir(parents=True, exist_ok=True)
     out, budget, start = folder / f"{setup.name}.jsonl", Budget(cap), time.time()
-    errors, over = asyncio.run(_run(setup, boards, repeats, budget, out, parallel))
+    errors, over = asyncio.run(_run(setup, boards, seeds, budget, out, parallel))
     with (folder / "spend.jsonl").open("a") as f:
         f.write(json.dumps({"setup": setup.name, "dollars": budget.spent, "calls": budget.calls}) + "\n")
     ids = {b.id for b in boards}
-    games = [g for g in map(json.loads, out.open()) if g["board"] in ids and g["seed"] < repeats]
+    games = [g for g in map(json.loads, out.open()) if g["board"] in ids and g["seed"] in seeds]
     note = " STOPPED AT CAP" if over else ""
     print(f"{setup.name}: {len(games)} games, ${budget.spent:.4f}, {time.time() - start:.0f}s, "
           f"{len(errors)} errors{note}")
