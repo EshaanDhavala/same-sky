@@ -1,0 +1,29 @@
+{
+  "by_temperature": {
+    "0.7": {
+      "games": 400,
+      "finished": 400,
+      "win_rate": 0.575,
+      "messages": 4.06
+    },
+    "0.5": {
+      "games": 400,
+      "finished": 400,
+      "win_rate": 0.623,
+      "messages": 3.54
+    },
+    "0.3": {
+      "games": 400,
+      "finished": 400,
+      "win_rate": 0.69,
+      "messages": 3.22
+    },
+    "0.1": {
+      "games": 400,
+      "finished": 400,
+      "win_rate": 0.68,
+      "messages": 3.1
+    }
+  },
+  "chosen": "0.3"
+}

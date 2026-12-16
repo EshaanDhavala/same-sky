@@ -15,3 +15,12 @@ human losses?
    interval above zero. Scored once. For comparison, temperature 1.0 gained +0.011 (-0.008 to +0.031).
 
 This is another try on dev boards we have used before, so a pass would be a reason to ask about the locked test, not proof.
+
+## Step 1: temperature 0.3 chosen
+
+| Temperature | 0.7 | 0.5 | 0.3 | 0.1 |
+|---|---|---|---|---|
+| Win rate on 200 generated boards, 2 games each | 58% | 62% | **69%** | 68% |
+
+None reaches the human 78%, and 0.3 and 0.1 are too close to tell apart. The rule picks 0.3.
+Numbers: `python pick_temperature.py`. Job for step 2: tag `steady-50`, then `python run.py steady-50`.
