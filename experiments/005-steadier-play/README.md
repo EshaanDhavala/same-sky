@@ -24,3 +24,21 @@ This is another try on dev boards we have used before, so a pass would be a reas
 
 None reaches the human 78%, and 0.3 and 0.1 are too close to tell apart. The rule picks 0.3.
 Numbers: `python pick_temperature.py`. Job for step 2: tag `steady-50`, then `python run.py steady-50`.
+
+## Result: a miss, and about the same as before
+
+All 38,700 games finished, 50 on each board. Scored once, under the rules above.
+
+| | Temperature 1.0 (003) | Temperature 0.3 |
+|---|---|---|
+| AI win rate (people: 78%) | 49% | **68%** |
+| Messages per game | 4.2 | 3.3 |
+| AI risk alone (AUC) | 0.667 | 0.644 |
+| Gain from adding AI to features | +0.011 (95% -0.008 to +0.031) | **+0.012** (95% -0.006 to +0.030) |
+| Does it add any signal? (p-value) | 0.0024 | 0.0039 |
+
+- **The bar is missed:** we needed a gain of 0.03 with the interval above zero.
+- Playing more steadily fixed the win rate and the mix of mistakes looks somewhat more human, but it did not make the AI
+  better at telling which boards people fail. The random slips were not what was holding it back.
+- The p-value is a little generous, because these boards have been used before.
+- The locked test boards stay closed.
