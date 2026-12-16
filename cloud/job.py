@@ -85,7 +85,8 @@ def work(half):
     env = os.environ | {"SAMESKY_SERVER": "vllm", "PYTHONPATH": str(INPUT), "SAMESKY_RUNS": str(WORK / f"half{half}"),
                         "SAMESKY_LOCAL_URL": f"http://127.0.0.1:{8100 + half}"}
     try:
-        subprocess.run([sys.executable, "-c", PHOTOBOOK if "rounds" in job else WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False,
+        worker = PHOTOBOOK if "rounds" in job else WORKER
+        subprocess.run([sys.executable, "-c", worker, str(INPUT / "job.json"), str(half)], env=env, check=False,
                        timeout=60 * job.get("max_minutes", 90))
     except subprocess.TimeoutExpired:
         print("time limit reached, keeping the games played so far", flush=True)

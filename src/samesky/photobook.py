@@ -36,8 +36,8 @@ Chat so far:
 {ask}"""
 TALK = """Your turn. In thought, go over your partner's last message: does one of your photos fit every detail? \
 Then write message, the one short thing your partner will read. Set done to true only if you already know the answer for all three DECIDE photos."""
-MARK = """The chat is over. Your DECIDE photos are {slots}. In thought, recall what your partner said about each. Then \
-answer for each: does your partner's set have the same photo?"""
+MARK = """The chat is over. One of your DECIDE photos is: "{photo}"
+In thought, recall what was said about this photo. Then answer: does your partner's set have the same photo?"""
 BLOCKED = 'Your last message was not sent because it quoted a photo number: "{said}". Describe the photo instead.\n'
 PROMPT_VERSION = hashlib.sha256((RULES + TURN + TALK + MARK + BLOCKED).encode()).hexdigest()[:8]
 
@@ -123,14 +123,13 @@ async def play_round(rnd: Round, captions: dict[int, str], ask, seed: int) -> di
         done[me], me, blocked = reply["done"], 1 - me, ""
 
     marks = {}
+    schema = {"thought": {"type": "string", "maxLength": 280},
+              "answer": {"type": "string", "enum": ["partner has it", "partner does not have it"]}}
     for who in (0, 1):
-        slots = [n for n, p in enumerate(order[who], 1) if p in rnd.decide[who]]
-        schema = {"thought": {"type": "string", "maxLength": 400}} | {
-            f"photo_{n}": {"type": "string", "enum": ["partner has it", "partner does not have it"]} for n in slots}
-        reply = await ask(RULES, shown(who, MARK.format(slots=", ".join(f"[{n}]" for n in slots))), schema)
-        for n in slots:
-            photo = order[who][n - 1]
-            marks[f"{who}:{photo}"] = reply[f"photo_{n}"] == "partner has it"
+        for photo in order[who]:
+            if photo in rnd.decide[who]:
+                reply = await ask(RULES, shown(who, MARK.format(photo=captions[photo_number(photo)])), schema)
+                marks[f"{who}:{photo}"] = reply["answer"] == "partner has it"
     return {"round": rnd.id, "seed": seed, "chat": chat, "done": done, "leaks": leaks, "finished": leaks < 6,
             "marks": marks, "prompt": PROMPT_VERSION}
 
@@ -140,7 +139,7 @@ def reply_regex(fields: dict) -> str:
     def value(f):
         if "enum" in f:
             return '"(' + "|".join(f["enum"]) + ')"'
-        return "(true|false)" if f["type"] == "boolean" else rf'"[^"\\\n]{{1,{f["maxLength"]}}}"'
+        return "(true|false)" if f["type"] == "boolean" else rf'"[^"\\\n\[\]]{{1,{f["maxLength"]}}}"'
     return r"\{" + ", ".join(f'"{name}": {value(f)}' for name, f in fields.items()) + r"\}"
 
 

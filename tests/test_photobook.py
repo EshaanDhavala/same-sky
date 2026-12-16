@@ -16,7 +16,7 @@ def play(message):
         seen.append(user)
         if "message" in schema:
             return {"thought": "", "message": message, "done": True}
-        return {k: "partner has it" for k in schema}
+        return {"thought": "", "answer": "partner has it"}
 
     return asyncio.run(play_round(ROUND, CAPTIONS, ask, 0)), seen
 
