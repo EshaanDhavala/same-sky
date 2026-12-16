@@ -25,6 +25,8 @@ Rerun: `python3 checks/photobook_check.py`
   it to the baseline gains +0.011 AUC (95% -0.008 to +0.031). The bar is +0.03 with the interval above zero.
 - On its own, that AI's failure rate scores AUC 0.667, the same as the baseline. With only 10 games a board it scored
   0.631, so the number of games matters. (Experiment 003.)
+- PhotoBook trap (experiment 004): **cannot tell.** The free models say "yes, I have that photo" too easily. Even the best
+  wording left them wrong on 31-46% of photos that were not shared (people: 2%), so the real rounds were never played.
 
 ## Local models (checked 2026-12-14)
 Rerun: `python3 checks/local_play_smoke.py` (needs Ollama running)

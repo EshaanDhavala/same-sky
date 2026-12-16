@@ -30,3 +30,7 @@
     before the model finished a turn.
 20. **Fine-tune Qwen3 4B, not its base version.** The base version's stop marker is blank, so it could not learn
     to end a message. Training now refuses to start if the marker is not unique.
+21. **Choose the AI's randomness by its win rate on our own boards,** not by how well it predicts human failure. Tuning
+    on the human answers would flatter the result.
+22. **PhotoBook's real rounds were not played,** because the free models failed a limit set beforehand. A trap result
+    from players who cannot play the game would mean nothing.

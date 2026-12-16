@@ -32,7 +32,7 @@ at 2% for both kinds:
 | 1 | Qwen3.5 4B | 9% | 68% | Says "yes, I have that one" to almost everything |
 | 2 | Qwen3.5 4B, told to check details | 22% | 31% | Ignores answers its partner just gave (stopped after 16 rounds) |
 | 3 | Qwen3 14B, one final question per photo | 3% | 31% | Describes photos without asking, and the partner echoes them back |
-| 4 | Same, told to ask questions and answer yes or no first | | | |
+| 4 | Same, told to ask questions and answer yes or no first | 1% | **46%** | Clear questions and answers, but far too many wrong "yes" answers |
 
 In try 3, 10 of 60 rounds broke off because a player kept quoting photo numbers. Digits are now blocked in messages.
 
@@ -43,3 +43,13 @@ The instructions never mention that a photo can be marked for one player only, b
 A test guards this.
 
 Run: `python cloud/launch.py pull photobook-trial2`, then `python run.py photobook-trial2`. Real rounds: tag `photobook`.
+
+## Result: cannot tell
+
+Try 4 missed the limit, so the 280 real rounds were **not played**. We do not know whether AI falls into the human trap.
+
+What the practice rounds do suggest, from 20 rounds only: these models make the opposite mistake. They say yes too
+easily. With people the trap works by saying no, or nothing, about a photo they do have. Part of the AI's problem
+is vague questions: "a man sitting on a bike" can honestly fit two different photos.
+
+Worth another try only with a stronger model, which would cost money, so that is the owner's call.
