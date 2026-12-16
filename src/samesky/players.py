@@ -76,6 +76,7 @@ class Setup:
     human_style: bool = False
     eyes: Eyes = field(default_factory=Eyes)
     tuned: bool = False  # trained on human games, so it uses their plain chat format
+    temperature: float = 1.0  # trained players only. Lower means fewer random choices.
     memory: int | None = None  # how many recent chat lines the player remembers
 
 
@@ -215,7 +216,7 @@ class TunedPlayer:
         self.client, self.setup = client, setup
 
     async def act(self, view, chat, me, must_pick, blocked="") -> dict:
-        body = {"model": self.setup.model, "messages": dialogue(view, chat, me), "temperature": 1.0,
+        body = {"model": self.setup.model, "messages": dialogue(view, chat, me), "temperature": self.setup.temperature,
                 "max_tokens": 150, "chat_template_kwargs": {"enable_thinking": False}}
         if must_pick:
             body["structured_outputs"] = {"regex": "pick [1-7]"}

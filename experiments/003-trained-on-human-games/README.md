@@ -64,7 +64,8 @@ All 38,700 games finished, 50 on each of the 774 boards. Scored once, under the 
 
 - **The bar is missed on both counts.** We needed a gain of 0.03 with the interval above zero. We got 0.011, and the
   interval includes zero.
-- **The signal itself is real, not luck (p = 0.0024).** It is just small once board features are known.
+- **There is a signal, and it is unlikely to be luck (p = 0.0024).** It is just small once board features are known. That
+  p-value is a little generous, because we ran more games after already seeing a hint on these same boards.
 - Simply watching the AI play predicts human failure as well as our best board-features model, which learned directly
   from 4,514 boards with known outcomes. Nobody told the AI which boards are hard. But it learned from human games on
   the same 4,289 train boards, so it is not a "no data needed" method.

@@ -21,7 +21,7 @@ Rerun: `python3 checks/photobook_check.py`
 
 ## Do AI failures predict human failures? (dev boards, 2026-12-15)
 - Untrained Qwen3.5 4B: no. Nothing beyond the board-features baseline (experiment 002).
-- Qwen3 4B trained on 4,289 human games, 50 games a board: a real signal (p = 0.0024), but **a miss by our bar**. Adding
+- Qwen3 4B trained on 4,289 human games, 50 games a board: a small signal (p = 0.0024), but **a miss by our bar**. Adding
   it to the baseline gains +0.011 AUC (95% -0.008 to +0.031). The bar is +0.03 with the interval above zero.
 - On its own, that AI's failure rate scores AUC 0.667, the same as the baseline. With only 10 games a board it scored
   0.631, so the number of games matters. (Experiment 003.)
