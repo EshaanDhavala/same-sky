@@ -14,7 +14,7 @@ Start with `docs/STATUS.md` (where we are and what is next), then `docs/PLAN.md`
 - `src/samesky/`: boards, perception, players, game loop, budget, scoring, runner
 - `experiments/NNN-name/`: one folder per experiment, with its question, script and result
 - `cloud/`: plays games and trains models on Kaggle's free GPUs (`cloud/launch.py` explains its commands)
-- `web/`: the replay viewer (plain HTML, CSS and JS)
+- `web/`: the public site (plain HTML, CSS and JS), live at https://eshaandhavala.github.io/same-sky/
 
 Setup: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`. Test: `.venv/bin/pytest`.
 Local model: `llama-server -m data/models/qwen3.5-4B.gguf --port 8099 -c 24576 -np 8 -ngl 99 --jinja`

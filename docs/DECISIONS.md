@@ -38,3 +38,7 @@
     gets boards it has never touched. The price is a wider margin of error on each test.
 24. **The bigger AI is Qwen3 14B, the biggest we have shown can train on Kaggle's free GPUs.** It is the last model
     version we try on the dev boards. Trying until one passes would only find luck.
+25. **The public site shows the first clean games on each sky, not the best ones.** A game is left out only if a message
+    is rude, looks personal, or copies a whole human message of 45 letters or more. Of 20,000 games, 20 were, all for copying.
+26. **The two-player mode has no server and records nothing.** Collecting human games would need consent and the owner's OK.
+27. **The 400 skies on the site are public,** so phase 4 must use fresh boards, not seeds 3000-3399.

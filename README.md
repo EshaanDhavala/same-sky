@@ -1,12 +1,59 @@
 # Same Sky
 
-Can AI players predict where people get stuck in a co-op puzzle?
+**Can AI players predict which co-op puzzles people will fail?** I trained a small language model on real human games,
+had two copies of it play each other thousands of times, and checked whether the puzzles it fails are the ones people fail.
 
-We trained a small AI on real human games, then had two copies of it play 737 boards it had never seen, 50 times each.
-Its failures do predict human ones: people failed 10% of the fifth of boards the AI found safest, and 49% of the fifth
-it found riskiest (AUC 0.695, where 0.5 is guessing). But simple facts about a board, like how many dots both
-players share, predict almost as well (0.682), and adding the AI to them did not help enough to pass the bar we set
-beforehand. [Full result](experiments/007-locked-test-a/README.md).
+**[Play it and see the result](https://eshaandhavala.github.io/same-sky/)** · [Play with a friend](https://eshaandhavala.github.io/same-sky/friend.html)
 
-Next: a bigger AI. If it does better on the practice boards, it gets its own test on a second set that is still locked. See [the plan](docs/PLAN.md) and
-[what we know so far](docs/FINDINGS.md).
+![Two overlapping views of the same sky, with one shared star circled by both players](web/og.png)
+
+## The result
+
+Tested once on 737 locked boards the AI had never seen, 50 games each, with the rules written down first.
+
+- **The AI's failures predict human failures.** People failed 10% of the fifth of boards the AI found safest and 49% of
+  the fifth it found riskiest. AUC 0.695 (95% 0.651 to 0.736), where 0.5 is guessing.
+- **It missed the bar I set.** Simple facts about a board, like how many stars both players share, already score 0.682.
+  Adding the AI to them gained +0.020 (95% -0.004 to +0.044). I needed +0.03 with the whole interval above zero.
+
+[Full result](experiments/007-locked-test-a/README.md) · [Everything measured so far](docs/FINDINGS.md), misses included
+
+## The puzzle
+
+Two players see overlapping parts of the same sky, shifted so directions don't match. They can only chat. Each picks a
+star, and they win if it is the same one. It is the task from [OneCommon](https://github.com/Alab-NII/onecommon)
+(Udagawa and Aizawa), where 6,760 human games give real outcomes to predict.
+
+## How it works
+
+```
+human games ──> fine-tune Qwen3 4B ──> AI pairs play each board 50 times ──> share lost = "AI risk"
+                (Kaggle, free GPUs)                                                  │
+board facts ──> baseline model ─────────────────────────────────> does AI risk add anything?
+                                                                                     │
+                                                              compare with which boards people failed
+```
+
+| Where | What |
+|---|---|
+| `src/samesky/` | Boards, what a player sees, the AI players, the game loop, scoring |
+| `experiments/` | One numbered folder per experiment: question, rules set beforehand, script, result |
+| `cloud/` | Trains and plays on Kaggle's free GPUs |
+| `web/` | The website. Plain HTML, CSS and JS, no build step |
+| `docs/` | [Plan](docs/PLAN.md), [decisions](docs/DECISIONS.md), [findings](docs/FINDINGS.md), [status](docs/STATUS.md) |
+
+## Run it
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest                              # tests, no data needed
+python3 -m http.server -d web                 # the website, at localhost:8000
+```
+
+The human games and the trained model are not in this repo, because the original data has no license. Every sky on the
+website is one I generated, and every chat there was written by the AI.
+
+## Status
+
+The first locked test is done. Next is a bigger AI (Qwen3 14B). If it does better on the practice boards, it gets its own
+test on 734 boards that are still locked. The whole project has cost $0 so far.

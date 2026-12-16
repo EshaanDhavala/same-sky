@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-16, just after midnight. Update this file at the end of every work session.
+Last updated 2026-12-16, 2:30am. Update this file at the end of every work session.
 
 ## Where we are
 Phase 3 of `PLAN.md`: make the AI fail like a person. The bar: adding AI risk to board features gains at least 0.03
@@ -15,6 +15,9 @@ AUC, with the 95% interval above zero.
   board facts already say. More games will not help. Done.
 - **007, locked test, first half (737 boards):** misses the main bar, gain +0.020 (-0.004 to +0.044). But the AI alone does
   predict human failure: 0.695 (0.651 to 0.736). Done. The other half, `test-b`, is still locked.
+- **Public site:** https://eshaandhavala.github.io/same-sky/ with a playable puzzle, a two-player mode, the result and 400
+  skies. Its games are the Kaggle run `show`: 20,000 games by `tuned-v2` on our own boards, seeds 3000-3399.
+  Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
 
 ## Running now
 Nothing. Waiting for the free GPU hours to reset on 2026-12-19 at 00:00 UTC (Friday the 18th, 6pm Central).
@@ -43,5 +46,5 @@ model or anyone else's data, or changing what the project is about. Everything e
   left at 1am on 2026-12-16, with nothing running.
 - Kaggle blocks us for a few minutes if we ask it things too often. Check every 4 minutes at most.
 - The laptop is slow: about a minute per PhotoBook round. Use a short Kaggle trial instead (about 0.3 hours).
-- Laptop tests are free: `web/make_games.py` plays the trained model on this machine.
+- Laptop tests are free: `checks/laptop_games.py` plays the trained model on this machine.
 - Trained models live in `data/models/` (not committed). The one to use is `data/models/tuned-v2/merged`.
