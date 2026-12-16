@@ -63,12 +63,29 @@ for s in setups:
     run(Setup(model=job["model"], **s), boards, job["repeats"], cap=0, tag=job["tag"], parallel=40)
 """
 
+# The PhotoBook side test (experiment 004): same idea, different game.
+PHOTOBOOK = """
+import json, os, sys
+from pathlib import Path
+from samesky.photobook import Round, play_many
+job, half = json.load(open(sys.argv[1])), int(sys.argv[2])
+rounds = [Round.from_json(r) for r in job["rounds"]][half::2]
+captions = {int(i): c for i, c in job["captions"].items()}
+out = Path(os.environ["SAMESKY_RUNS"], job["tag"], job["tag"] + ".jsonl")
+for part, repeats in ((rounds[:20], 1), (rounds, job["repeats"])):
+    games = play_many(part, captions, repeats, out, job["model"], os.environ["SAMESKY_LOCAL_URL"], 40)
+    done = sum(g["finished"] for g in games)
+    print(f"{done} of {len(part) * repeats} finished", flush=True)
+    if done < 0.7 * len(part) * repeats:
+        sys.exit("looks broken, stopping")
+"""
+
 
 def work(half):
     env = os.environ | {"SAMESKY_SERVER": "vllm", "PYTHONPATH": str(INPUT), "SAMESKY_RUNS": str(WORK / f"half{half}"),
                         "SAMESKY_LOCAL_URL": f"http://127.0.0.1:{8100 + half}"}
     try:
-        subprocess.run([sys.executable, "-c", WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False,
+        subprocess.run([sys.executable, "-c", PHOTOBOOK if "rounds" in job else WORKER, str(INPUT / "job.json"), str(half)], env=env, check=False,
                        timeout=60 * job.get("max_minutes", 90))
     except subprocess.TimeoutExpired:
         print("time limit reached, keeping the games played so far", flush=True)

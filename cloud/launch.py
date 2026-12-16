@@ -74,7 +74,13 @@ def push(job_path: str) -> None:
     from samesky.boards import generate_board, load_human_games
 
     job = json.loads(Path(job_path).read_text())
-    if "generated" in job:  # our own boards, safe to show on the public site
+    if "photobook" in job:  # rounds and photo descriptions only, never how people answered
+        from samesky.photobook import load_captions, load_rounds, photo_number
+        rounds, captions = load_rounds()[0][slice(*job.pop("photobook"))], load_captions()
+        job["rounds"] = [r.to_json() for r in rounds]
+        job["captions"] = {n: captions[n] for n in {photo_number(p) for r in rounds for side in r.photos for p in side}}
+        boards = []
+    elif "generated" in job:  # our own boards, safe to show on the public site
         boards = [generate_board(seed, 4 + seed % 3) for seed in range(*job.pop("generated"))]
     else:
         # Boards only. Whether people won is never sent, so a player cannot see the answer.
