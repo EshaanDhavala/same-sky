@@ -2,4 +2,11 @@
 
 Can AI players predict where people get stuck in a co-op puzzle?
 
-Status: the game, AI players and replay viewer work. Testing whether AI pairs fail on the same boards people do. See [the plan](docs/PLAN.md) and [what we know so far](docs/FINDINGS.md).
+We trained a small AI on real human games, then had two copies of it play 737 boards it had never seen, 50 times each.
+Its failures do predict human ones: people failed 10% of the fifth of boards the AI found safest, and 49% of the fifth
+it found riskiest (AUC 0.695, where 0.5 is guessing). But simple facts about a board, like how many dots both
+players share, predict almost as well (0.682), and adding the AI to them did not help enough to pass the bar we set
+beforehand. [Full result](experiments/007-locked-test-a/README.md).
+
+Next: the same test with a bigger AI, on a second set of boards that is still locked. See [the plan](docs/PLAN.md) and
+[what we know so far](docs/FINDINGS.md).

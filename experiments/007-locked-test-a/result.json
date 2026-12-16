@@ -1,0 +1,43 @@
+{
+  "boards": 737,
+  "human_fail_rate": 0.254,
+  "features_auc": 0.682,
+  "human_loss_types": {
+    "both_shared_but_different": 0.246,
+    "one_pick_not_shared": 0.561,
+    "neither_pick_shared": 0.193
+  },
+  "setups": {
+    "locked-a": {
+      "games": 36850,
+      "unfinished": 0,
+      "ai_win_rate": 0.486,
+      "messages_per_game": 4.15,
+      "ai_risk_alone_auc": 0.695,
+      "features_plus_ai_auc": 0.702,
+      "gain_and_95": [
+        0.02,
+        -0.004,
+        0.044
+      ],
+      "p_value_ai_adds_signal": 0.0,
+      "ai_loss_types": {
+        "both_shared_but_different": 0.367,
+        "one_pick_not_shared": 0.479,
+        "neither_pick_shared": 0.154
+      }
+    }
+  },
+  "ai_alone_auc_and_95": [
+    0.695,
+    0.651,
+    0.736
+  ],
+  "human_fail_rate_from_safest_to_riskiest_fifth": [
+    0.101,
+    0.142,
+    0.252,
+    0.286,
+    0.49
+  ]
+}

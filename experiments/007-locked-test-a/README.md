@@ -18,3 +18,27 @@ split in two at random (by board id) before opening any. This experiment opens h
 
 **Not perfectly untouched:** the first planning check (`checks/onecommon_check.py`) looked at all the boards and their human
 results, before any split, to see whether simple facts predict failure at all. The AI was never trained or tuned on these boards.
+
+## Result: misses the main bar, but the AI alone does predict human failure
+
+All 36,850 games finished, 50 on each of the 737 boards. Scored once, on 2026-12-16.
+
+| | Dev boards (003) | Locked half A |
+|---|---|---|
+| Human fail rate | 22% | 25% |
+| AI win rate | 49% | 49% |
+| Board features alone (AUC) | 0.667 | 0.682 |
+| AI risk alone (AUC) | 0.667 | **0.695** (95% 0.651 to 0.736) |
+| Gain from adding AI to features | +0.011 (95% -0.008 to +0.031) | **+0.020** (95% -0.004 to +0.044) |
+| Does it add any signal? (p-value) | 0.0024 | below 0.0001 |
+
+- **Main question: no.** The gain had to be at least 0.03 with the interval above zero. It is 0.020 and the interval
+  includes zero.
+- **Second question: yes.** The AI alone predicts human failure on boards it was never tuned on. The whole interval is
+  well above 0.5. From the fifth of boards it found safest to the fifth it found riskiest, people failed 10%, 14%, 25%,
+  29% and 49%.
+- The AI scored a little higher than board features here (0.695 against 0.682). We did not plan a test of that gap, so it
+  is not a claim that the AI is better.
+- The p-value and the bar answer different questions. The AI very likely adds something. We cannot show it adds enough.
+
+Half B (734 boards) has not been opened.

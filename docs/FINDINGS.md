@@ -19,6 +19,13 @@ Rerun: `python3 checks/photobook_check.py`
 - Difficulty first looked very consistent across pairs (split-half 0.94). That was mostly the effect above.
   Inside each group it drops to 0.25-0.30, too weak for predicting difficulty puzzle by puzzle.
 
+## Locked test, first half (2026-12-16, experiment 007)
+737 boards the AI was never trained or tuned on, 50 AI games each, scored once by rules fixed beforehand.
+- **Misses our main bar.** Adding the AI to board features gains +0.020 AUC (95% -0.004 to +0.044). The bar is +0.03 with
+  the interval above zero.
+- **The AI alone does predict human failure:** AUC 0.695 (95% 0.651 to 0.736). Board features alone score 0.682. People
+  failed 10% of the fifth of boards the AI found safest and 49% of the fifth it found riskiest.
+
 ## Do AI failures predict human failures? (dev boards, 2026-12-15)
 - Untrained Qwen3.5 4B: no. Nothing beyond the board-features baseline (experiment 002).
 - Qwen3 4B trained on 4,289 human games, 50 games a board: a small signal (p = 0.0024), but **a miss by our bar**. Adding
