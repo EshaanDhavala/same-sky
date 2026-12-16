@@ -71,7 +71,13 @@ class Learner(torch.nn.Module):
         return logits, ids[:, 1:][learn[:, 1:]]
 
 
-model = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float16, attn_implementation="sdpa").cuda()
+small = {}
+if job.get("four_bit"):  # squeeze the frozen weights to 4 bits, so a bigger model fits on one free GPU
+    from transformers import BitsAndBytesConfig
+    small["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                      bnb_4bit_compute_dtype=torch.float16)
+model = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float16, attn_implementation="sdpa",
+                                             device_map={"": rank}, **small)
 # Base models can ship with a blank stop marker, identical to thousands of unused tokens. A model cannot learn to
 # stop with one of those: it picks between the copies at random and rambles.
 with torch.no_grad():
@@ -162,20 +168,23 @@ for epoch in range(1, epochs + 1):
             model.save_pretrained(OUT / "adapter")
 dist.barrier()
 
-if rank == 0:  # join the best adapter to the base model, so it can be served like any other
-    from peft import PeftModel
-
-    del learner, model, opt
-    torch.cuda.empty_cache()
-    base = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float16).cuda()
-    merged = PeftModel.from_pretrained(base, OUT / "adapter").merge_and_unload()
-    merged.generation_config.eos_token_id = END
-    merged.save_pretrained(OUT / "merged", safe_serialization=True)
+if rank == 0:
     tok.eos_token = "<|im_end|>"
     tok.chat_template = (
         "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n{% endfor %}"
         "{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}")
-    tok.save_pretrained(OUT / "merged")
+    (OUT / "adapter" / "chat_template.jinja").write_text(tok.chat_template)
+    say(peak_gpu_gb=torch.cuda.max_memory_allocated() / 1e9)
+    if not job.get("four_bit"):  # join the best adapter to the base model, so it can be served like any other
+        from peft import PeftModel
+
+        del learner, model, opt
+        torch.cuda.empty_cache()
+        base = AutoModelForCausalLM.from_pretrained(job["hf_model"], dtype=torch.float16).cuda()
+        merged = PeftModel.from_pretrained(base, OUT / "adapter").merge_and_unload()
+        merged.generation_config.eos_token_id = END
+        merged.save_pretrained(OUT / "merged", safe_serialization=True)
+        tok.save_pretrained(OUT / "merged")
     say(done=True, best_valid_loss=best, minutes=(time.time() - start) / 60)
 dist.barrier()
 dist.destroy_process_group()

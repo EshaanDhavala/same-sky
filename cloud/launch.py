@@ -4,8 +4,9 @@
     python cloud/launch.py train JOB.json    fine-tune on human games: JOB.json names the model and settings
     python cloud/launch.py status
     python cloud/launch.py pull TAG [SLOT]   bring games back into data/runs/TAG
-    (Put "slot": "-2" in a games job to run it next to another one.)
-    python cloud/launch.py pull-train TAG    bring the training log and adapter back into data/models/TAG
+    (Put "slot": "-2" in a games job to run it next to another one. A training job's "slot" keeps its model apart from
+    earlier ones, and a games job plays that model with the same "trained_slot".)
+    python cloud/launch.py pull-train TAG [SLOT]    bring the training log and adapter back into data/models/TAG
 """
 import json
 import shutil
@@ -22,7 +23,7 @@ START_TRAINING = """
 import subprocess, sys
 from pathlib import Path
 trainer = next(Path("/kaggle/input").rglob("train.py"))
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers", "peft", "accelerate"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers", "peft", "accelerate", "bitsandbytes"], check=True)
 sys.exit(subprocess.run([sys.executable, "-m", "torch.distributed.run", "--nproc_per_node=2", str(trainer)]).returncode)
 """
 
@@ -67,7 +68,8 @@ def send(names: tuple[str, str], job: dict, fill, code: str, kernel_sources=()) 
             if "ready" in kaggle("datasets", "status", f"{me}/{dataset}", check=False):
                 break
             time.sleep(5)
-        print(kaggle("kernels", "push", "-p", str(kernel), "--accelerator", "NvidiaTeslaT4"))
+        limit = ["--timeout", str(60 * job["stop_after_minutes"])] if "stop_after_minutes" in job else []
+        print(kaggle("kernels", "push", "-p", str(kernel), "--accelerator", "NvidiaTeslaT4", *limit))
 
 
 def push(job_path: str) -> None:
@@ -90,7 +92,7 @@ def push(job_path: str) -> None:
     source = ROOT / "src" / "samesky"
     names = tuple(name + job.get("slot", "") for name in GAMES)
     send(names, job, lambda d: shutil.copytree(source, d / "samesky", ignore=shutil.ignore_patterns("__pycache__")),
-         (ROOT / "cloud" / "job.py").read_text(), [TRAIN[1]] if job.get("trained") else [])
+         (ROOT / "cloud" / "job.py").read_text(), [TRAIN[1] + job.get("trained_slot", "")] if job.get("trained") else [])
 
 
 def train(job_path: str) -> None:
@@ -99,7 +101,8 @@ def train(job_path: str) -> None:
             shutil.copy(ROOT / "data" / "training" / f"{name}.jsonl", data)
         shutil.copy(ROOT / "cloud" / "train.py", data)
 
-    send(TRAIN, json.loads(Path(job_path).read_text()), fill, START_TRAINING)
+    job = json.loads(Path(job_path).read_text())
+    send(tuple(name + job.get("slot", "") for name in TRAIN), job, fill, START_TRAINING)
 
 
 def pull(tag: str, slot: str = "") -> None:
@@ -118,16 +121,16 @@ def pull(tag: str, slot: str = "") -> None:
             print("no games in the output yet")
 
 
-def pull_train(tag: str) -> None:
+def pull_train(tag: str, slot: str = "") -> None:
     out = ROOT / "data" / "models" / tag
     out.mkdir(parents=True, exist_ok=True)
-    print(kaggle("kernels", "output", f"{user()}/{TRAIN[1]}", "-p", str(out), "--file-pattern", "(adapter|log)"))
+    print(kaggle("kernels", "output", f"{user()}/{TRAIN[1]}{slot}", "-p", str(out), "--file-pattern", "(adapter|log)"))
 
 
 if __name__ == "__main__":
     action, *rest = sys.argv[1:]
     if action == "status":
-        for kernel in (GAMES[1], GAMES[1] + "-2", TRAIN[1]):
+        for kernel in (GAMES[1], GAMES[1] + "-2", TRAIN[1], TRAIN[1] + "-big"):
             print(kaggle("kernels", "status", f"{user()}/{kernel}", check=False).strip())
     else:
         {"push": push, "train": train, "pull": pull, "pull-train": pull_train}[action](*rest)

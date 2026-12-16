@@ -14,7 +14,14 @@ job = json.loads((INPUT / "job.json").read_text())
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "vllm", "anthropic>=2", "httpx"], check=True)
 
 trained = job.get("trained")  # a model made by cloud/train.py, attached as this script's input
-model = str(next(Path("/kaggle/input").rglob("merged/config.json")).parent) if trained else job["hf_model"]
+name, extra = job["model"], []
+if trained and job["hf_model"]:  # a big one: what it learned is a small add-on to a compressed public model
+    adapter = next(Path("/kaggle/input").rglob("adapter/adapter_config.json")).parent
+    model, name = job["hf_model"], "base"
+    extra = ["--enable-lora", "--max-lora-rank", "32", "--lora-modules", f"{job['model']}={adapter}",
+             "--chat-template", str(adapter / "chat_template.jinja")]
+else:
+    model = str(next(Path("/kaggle/input").rglob("merged/config.json")).parent) if trained else job["hf_model"]
 thinks = [] if trained else ["--reasoning-parser", "qwen3"]
 
 servers = []
@@ -22,9 +29,9 @@ for gpu in range(2):
     log = open(WORK / f"server{gpu}.log", "w")
     servers.append(subprocess.Popen(
         [sys.executable, "-m", "vllm.entrypoints.openai.api_server", "--model", model,
-         "--served-model-name", job["model"], "--port", str(8100 + gpu), "--dtype", "half",
+         "--served-model-name", name, "--port", str(8100 + gpu), "--dtype", "half",
          "--max-model-len", "8192", "--gpu-memory-utilization", "0.9", "--max-num-seqs", "48",
-         "--enable-prefix-caching", *thinks,
+         "--enable-prefix-caching", *thinks, *extra,
          *job.get("server_args", [])],
         env=os.environ | {"CUDA_VISIBLE_DEVICES": str(gpu)}, stdout=log, stderr=subprocess.STDOUT))
 

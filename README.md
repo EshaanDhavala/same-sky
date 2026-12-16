@@ -8,5 +8,5 @@ it found riskiest (AUC 0.695, where 0.5 is guessing). But simple facts about a b
 players share, predict almost as well (0.682), and adding the AI to them did not help enough to pass the bar we set
 beforehand. [Full result](experiments/007-locked-test-a/README.md).
 
-Next: the same test with a bigger AI, on a second set of boards that is still locked. See [the plan](docs/PLAN.md) and
+Next: a bigger AI. If it does better on the practice boards, it gets its own test on a second set that is still locked. See [the plan](docs/PLAN.md) and
 [what we know so far](docs/FINDINGS.md).
