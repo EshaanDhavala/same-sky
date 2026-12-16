@@ -10,21 +10,21 @@ AUC, with the 95% interval above zero.
 - **003, AI trained on human games (`tuned-v2`), 50 games a board:** a miss. Gain +0.011 (-0.008 to +0.031). On its own
   the AI scores 0.667, the same as our best board-features model. Done.
 - **004, PhotoBook trap:** cannot tell. Free models say yes too easily to play it properly. Done.
-- **005, the same AI playing more steadily (temperature 0.3):** running.
+- **005, the same AI playing more steadily (temperature 0.3):** a miss. Gain +0.012 (-0.006 to +0.030). Done.
+- **006, a look at why:** the AI finds boards hard for the same reasons people do, but mostly knows what the simple
+  board facts already say. More games will not help. Done.
 
 ## Running now
-Kaggle job `steady-50`, in slot `-2`: 50 games on each of the 774 dev boards. When
-`.venv/bin/python cloud/launch.py status` shows `same-sky-games-2` as COMPLETE:
+Nothing.
 
-1. `.venv/bin/python cloud/launch.py pull steady-50 -2`. Expect 38,700 games.
-2. Read a few chats first.
-3. `.venv/bin/python experiments/005-steadier-play/run.py steady-50`. Score it once, by the rules in that README.
-4. Write it up there and in `FINDINGS.md`, hit or miss.
+## Waiting on the owner
+Phase 3's bar was missed, so the owner picks what comes next:
 
-## After that
-- If it passes: work out how to confirm it, and ask the owner before opening the locked test boards.
-- If it misses: the plan's fallback is "why AI playtesters miss what confuses people". That changes what the project is
-  about, so it is the owner's call. `compare.py` already sorts human and AI losses by type.
+1. **Open the locked test once and close phase 3 (recommended).** Use the 003 setup: `tuned-v2`, temperature 1.0, 50
+   games a board, same score and bar. Expect a miss on the +0.03 bar. It would settle whether the AI alone really
+   predicts human failure on boards nobody has looked at. About 3.6 free GPU hours. Write the rules down first.
+2. **Try a bigger model first.** Free, but needs most of a week's GPU hours, so after the reset on 2026-12-19 (UTC).
+3. **Switch to the plan's fallback now:** "why AI playtesters miss what confuses people". 006 is a start.
 
 ## Ask the owner before
 Spending money or using a new API key, opening the locked test boards, contacting anyone, publishing the trained
@@ -32,8 +32,8 @@ model or anyone else's data, or changing what the project is about. Everything e
 
 ## Lessons that cost us time
 - Run a small trial and read the chats before any big run. A broken model once used 11 GPU hours.
-- Kaggle gives 30 free GPU hours a week, resetting 2026-12-19 (UTC). Check with `.venv/bin/kaggle quota`. About 6 were
-  left at 7:45pm on 2026-12-15, with `steady-50` still using them.
+- Kaggle gives 30 free GPU hours a week, resetting 2026-12-19 (UTC). Check with `.venv/bin/kaggle quota`. 4.9 were
+  left at 9pm on 2026-12-15, with nothing running.
 - Kaggle blocks us for a few minutes if we ask it things too often. Check every 4 minutes at most.
 - The laptop is slow: about a minute per PhotoBook round. Use a short Kaggle trial instead (about 0.3 hours).
 - Laptop tests are free: `web/make_games.py` plays the trained model on this machine.

@@ -1,0 +1,50 @@
+{
+  "human_vs_board_fact": {
+    "shared dots": -0.2,
+    "most distinct shared dot": -0.08,
+    "most distinct unshared dot": 0.1,
+    "most extreme unshared shade": 0.17,
+    "how far the views are shifted": 0.12,
+    "gap between closest shared dots": 0.13
+  },
+  "ai": {
+    "tuned-v2-50": {
+      "reliability_with_50_games": 0.85,
+      "correlation_with_board_features_model": 0.67,
+      "ai_vs_board_fact": {
+        "shared dots": -0.57,
+        "most distinct shared dot": -0.35,
+        "most distinct unshared dot": 0.33,
+        "most extreme unshared shade": 0.29,
+        "how far the views are shifted": 0.38,
+        "gap between closest shared dots": 0.25
+      },
+      "human_fail_rate_from_safest_to_riskiest_fifth": [
+        0.09,
+        0.17,
+        0.18,
+        0.28,
+        0.39
+      ]
+    },
+    "steady-50": {
+      "reliability_with_50_games": 0.97,
+      "correlation_with_board_features_model": 0.45,
+      "ai_vs_board_fact": {
+        "shared dots": -0.38,
+        "most distinct shared dot": -0.26,
+        "most distinct unshared dot": 0.27,
+        "most extreme unshared shade": 0.21,
+        "how far the views are shifted": 0.27,
+        "gap between closest shared dots": 0.11
+      },
+      "human_fail_rate_from_safest_to_riskiest_fifth": [
+        0.1,
+        0.15,
+        0.25,
+        0.25,
+        0.36
+      ]
+    }
+  }
+}
