@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-19, 8am. Update this file at the end of every work session.
+Last updated 2026-12-19, 4:30pm. Update this file at the end of every work session.
 
 ## Where we are
 Phase 3 of `PLAN.md`: make the AI fail like a person. The bar: adding AI risk to board features gains at least 0.03
@@ -20,8 +20,9 @@ AUC, with the 95% interval above zero.
   Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
 
 ## Running now
-Step 3 of 008: games run `big-50a` on Kaggle (kernel `same-sky-games-2`), started 8am Central on 2026-12-19, about 9 hours.
-Training finished: held-out loss 1.815 (4B: 1.861), so step 2 passed. 24.1 GPU hours were left at the start.
+Step 5 of 008: games run `big-50b` on Kaggle (kernel `same-sky-games-2`), started 4:25pm Central on 2026-12-19, about 8 hours.
+Done so far: training (held-out loss 1.815, 4B: 1.861) and `big-50a` (19,350 games, all finished, 49% won, 4.45
+messages a game), pulled to `data/runs/big-50a/`. 16.4 GPU hours were left at the start of `big-50b`.
 The weekly GPU hours reset 2026-12-26.
 
 ## Next: experiment 008, a bigger AI (the owner approved this plan on 2026-12-15)
