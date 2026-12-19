@@ -20,7 +20,8 @@ AUC, with the 95% interval above zero.
   Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
 
 ## Running now
-Step 1 of 008: training `big-v1` on Kaggle (kernel `same-sky-train-big`), started 1:30am Central on 2026-12-19. The
+Step 1 of 008: training `big-v1` on Kaggle (kernel `same-sky-train-big`). The first try ran out of GPU memory
+(decision 28); restarted around 2:50am Central on 2026-12-19. The
 weekly GPU hours reset that night (30 free, next reset 2026-12-26).
 
 ## Next: experiment 008, a bigger AI (the owner approved this plan on 2026-12-15)

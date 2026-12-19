@@ -42,3 +42,6 @@
     is rude, looks personal, or copies a whole human message of 45 letters or more. Of 20,000 games, 20 were, all for copying.
 26. **The two-player mode has no server and records nothing.** Collecting human games would need consent and the owner's OK.
 27. **The 400 skies on the site are public,** so phase 4 must use fresh boards, not seeds 3000-3399.
+28. **The bigger AI's batches run in two halves.** The first full training ran out of GPU memory at step 150 of 2,144. Each
+    batch of 4 now runs as two pieces of 2, weighted so the update is the same as before, so the rules in 008 still hold.
+    A test on the 240 longest chats peaked at 14.2 of 14.6 GB without failing.

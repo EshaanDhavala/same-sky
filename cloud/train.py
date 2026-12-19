@@ -4,6 +4,7 @@ Only the person's own words and pick are learned. Saves the epoch with the lowes
 """
 import json
 import math
+import os
 import random
 import time
 from pathlib import Path
@@ -11,6 +12,9 @@ from pathlib import Path
 CONFIG = next(Path("/kaggle/input").rglob("job.json"))
 OUT = Path("/kaggle/working")
 job = json.loads(CONFIG.read_text())
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")  # less wasted GPU memory; set before torch
+import contextlib
 
 import torch
 import torch.distributed as dist
@@ -99,6 +103,9 @@ learner = DistributedDataParallel(Learner(model), device_ids=[rank])
 train, valid = load("train"), load("valid")
 if job.get("limit"):
     train, valid = train[: job["limit"]], valid[: job["limit"] // 4]
+if job.get("longest_only"):  # memory test: only the longest chats, the batches most likely to run out of room
+    train = sorted(train, key=lambda r: -len(r[0]))[: job["longest_only"]]
+    valid = sorted(valid, key=lambda r: -len(r[0]))[: job["longest_only"] // 4]
 size, epochs, lr = job.get("batch", 8), job.get("epochs", 3), job.get("lr", 2e-4)
 weights = [p for p in model.parameters() if p.requires_grad]
 opt = torch.optim.AdamW(weights, lr=lr, weight_decay=0.01)
@@ -147,10 +154,20 @@ say(step=0, valid_loss=loss, pick_match=hit, stop_chance=stop, chats=len(train),
 for epoch in range(1, epochs + 1):
     seen = 0.0
     for batch in batches(train, size, True):
-        with torch.autocast("cuda", dtype=torch.float16):
-            logits, target = learner(*batch)
-            loss = F.cross_entropy(logits, target)
-        scaler.scale(loss).backward()
+        # A batch can be run in smaller pieces to save memory. Each piece's loss is weighted by its share of the
+        # batch's learned words, so the summed gradient equals the whole batch's.
+        piece = job.get("micro") or size
+        learned = batch[1][:, 1:].sum().clamp(min=1)
+        loss = 0.0
+        starts = range(0, len(batch[0]), piece)
+        for k in starts:
+            part = [t[k:k + piece] for t in batch]
+            quiet = learner.no_sync() if k + piece < len(batch[0]) else contextlib.nullcontext()
+            with quiet, torch.autocast("cuda", dtype=torch.float16):
+                logits, target = learner(*part)
+                part_loss = F.cross_entropy(logits, target, reduction="sum") / learned if len(target) else logits.sum() * 0
+            scaler.scale(part_loss).backward()
+            loss += part_loss.detach()
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(weights, 1.0)
         scaler.step(opt)
