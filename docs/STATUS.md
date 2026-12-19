@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-16, 2:30am. Update this file at the end of every work session.
+Last updated 2026-12-19, 1:40am. Update this file at the end of every work session.
 
 ## Where we are
 Phase 3 of `PLAN.md`: make the AI fail like a person. The bar: adding AI risk to board features gains at least 0.03
@@ -20,7 +20,8 @@ AUC, with the 95% interval above zero.
   Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
 
 ## Running now
-Nothing. Waiting for the free GPU hours to reset on 2026-12-19 at 00:00 UTC (Friday the 18th, 6pm Central).
+Step 1 of 008: training `big-v1` on Kaggle (kernel `same-sky-train-big`), started 1:30am Central on 2026-12-19. The
+weekly GPU hours reset that night (30 free, next reset 2026-12-26).
 
 ## Next: experiment 008, a bigger AI (the owner approved this plan on 2026-12-15)
 Rules are fixed in `experiments/008-bigger-ai/README.md`. Small trials showed it trains and plays on Kaggle. Needs about
