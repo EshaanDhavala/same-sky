@@ -87,6 +87,17 @@
    "wins": 0.68
   },
   {
+   "name": "Bigger AI (14B)",
+   "boards": 774,
+   "gain": [
+    0.022,
+    -0.004,
+    0.047
+   ],
+   "alone": 0.683,
+   "wins": 0.487
+  },
+  {
    "name": "Locked test",
    "boards": 737,
    "gain": [

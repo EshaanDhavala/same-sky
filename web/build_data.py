@@ -95,6 +95,7 @@ def results_file(site):
              ("Trained on human games", run(load("003-trained-on-human-games/result-tuned-v2-50.json")), 774),
              ("Same AI, less random", run(load("005-steadier-play/result.json") if (root / "005-steadier-play/result.json").exists()
                                            else load("005-steadier-play/result-steady-50.json")), 774),
+             ("Bigger AI (14B)", run(load("008-bigger-ai/result.json")), 774),
              ("Locked test", run(locked), locked["boards"])]
     (OUT / "results.json").write_text(json.dumps({
         "site": site,

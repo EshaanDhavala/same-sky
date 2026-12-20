@@ -19,6 +19,11 @@ Rerun: `python3 checks/photobook_check.py`
 - Difficulty first looked very consistent across pairs (split-half 0.94). That was mostly the effect above.
   Inside each group it drops to 0.25-0.30, too weak for predicting difficulty puzzle by puzzle.
 
+## A bigger AI, Qwen3 14B (dev boards, 2026-12-20, experiment 008)
+- **A miss.** Adding it to board features gains +0.022 AUC (95% -0.004 to +0.047). The 4B gained +0.011.
+- Alone it scores 0.683 (4B: 0.667). It wins 49% of games, like the 4B. 50 games on each of 774 boards.
+- This was the last model version planned for these boards, so `test-b` stays locked.
+
 ## Locked test, first half (2026-12-16, experiment 007)
 737 boards the AI was never trained or tuned on, 50 AI games each, scored once by rules fixed beforehand.
 - **Misses our main bar.** Adding the AI to board features gains +0.020 AUC (95% -0.004 to +0.044). The bar is +0.03 with

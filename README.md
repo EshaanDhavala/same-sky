@@ -55,5 +55,6 @@ website is one I generated, and every chat there was written by the AI.
 
 ## Status
 
-The first locked test is done. Next is a bigger AI (Qwen3 14B). If it does better on the practice boards, it gets its own
-test on 734 boards that are still locked. The whole project has cost $0 so far.
+The first locked test is done. A bigger AI (Qwen3 14B) did a little better on the practice boards, but also missed the
+bar: +0.022 (95% -0.004 to +0.047). That was the last model I planned to try, so the other 734 locked boards stay
+locked while I decide what to do next. The whole project has cost $0 so far.
