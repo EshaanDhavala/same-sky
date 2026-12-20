@@ -27,3 +27,26 @@ fits on Kaggle's free GPUs.
 | Playing speed | 140 games in 7.4 minutes on one GPU | about 17 GPU hours, in two runs |
 
 About 22 of the 30 free hours in a week. The trial model had seen only 240 chats, so its play (17% wins) means nothing.
+
+## Result (scored once, 2026-12-20)
+
+**A miss.** The bigger AI is a little better than the 4B, but it does not clear the bar.
+
+| | 4B (003) | 14B (this) |
+|---|---|---|
+| Held-out training loss (lower is better) | 1.861 | 1.815 |
+| AI win rate | 49% | 49% |
+| Messages per game | | 4.46 |
+| AI risk alone (AUC) | 0.667 | **0.683** |
+| Board features alone (AUC) | 0.667 | 0.667 |
+| Gain from adding AI to features | +0.011 (95% -0.008 to +0.031) | **+0.022** (95% -0.004 to +0.047) |
+| Does it add any signal? (p-value) | 0.0024 | 0.0001 |
+
+- **Main question: no.** The gain had to be at least 0.03 with the interval above zero. It is 0.022 and the interval
+  includes zero.
+- It is the best AI we have tried on the dev boards, by a small margin. The gain doubled, but so little that it could be luck.
+- 38,700 games, all finished. Training first ran out of GPU memory and was restarted with the same settings (decision 28).
+  GPU time this week: about 21 of 30 free hours. Cost: $0.
+- As fixed beforehand: no more model versions on these boards, and `test-b` stays locked. Next is a talk with the owner.
+
+Rerun: `python experiments/008-bigger-ai/run.py` (refuses if `result.json` exists; needs `data/runs/big-50a` and `big-50b`).
