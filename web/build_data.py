@@ -86,6 +86,16 @@ def more_games_help():
             for k in (1, 2, 3, 5, 10, 20, 35, 50)]
 
 
+def why(big, r):
+    """Experiment 009, on the dev boards: room above board facts, the chance to pass, and how games are lost."""
+    like_ai = r["ai_world"]["14B"]["extra_variation_facts_miss"]
+    best = next(p for p in r["people_simulated"] if p["extra_variation"] == like_ai)
+    return {"facts": big["features_auc"], "with_ai": big["setups"]["big-50"]["features_plus_ai_auc"],
+            "bar": round(big["features_auc"] + 0.03, 3), "best": best["ceiling_auc"], "extra_variation": like_ai,
+            "pass": [[float(g), c] for g, c in r["chance_to_pass_if_true_gain_is"].items()],
+            "lost": {"people": r["loss_types"]["people"], "ai": r["loss_types"]["14B"]}}
+
+
 def results_file(site):
     root = Path(__file__).parents[1] / "experiments"
     load = lambda p: json.loads((root / p).read_text())
@@ -105,6 +115,7 @@ def results_file(site):
         "games_per_board": more_games_help(),
         "tries": [{"name": n, "boards": b, "gain": r["gain_and_95"], "alone": r["ai_risk_alone_auc"], "wins": r["ai_win_rate"]}
                   for n, r, b in tries],
+        "why": why(load("008-bigger-ai/result.json"), load("009-why-it-misses/result.json")),
     }, indent=1))
 
 

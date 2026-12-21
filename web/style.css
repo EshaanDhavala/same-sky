@@ -104,6 +104,8 @@ section header { display: grid; gap: 12px; margin-bottom: 36px; }
 .rule { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 4; }
 .goal { stroke: var(--red-on-desk); stroke-width: 2; }
 .bar { fill: var(--plate); }
+.bar.ai { fill: var(--blue-on-desk); }
+.bar.ai.on { fill: #c4dcf7; }
 .bar.on, .point.on { fill: #fff; }
 .range { stroke: var(--soft); stroke-width: 2; stroke-linecap: round; }
 .point { fill: var(--plate); stroke: var(--desk); stroke-width: 2; }
@@ -185,3 +187,4 @@ input { font: inherit; flex: 1 1 260px; min-width: 0; min-height: 46px; padding:
   .mark { animation: none; stroke-dashoffset: 0; }
   .star, button, .button { transition: none; }
 }
+.plot .halo { paint-order: stroke; stroke: var(--desk); stroke-width: 5px; stroke-linejoin: round; }

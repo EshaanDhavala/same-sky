@@ -96,6 +96,74 @@ function climb() {
   tipFor(svg, marks);
 }
 
+const y3 = r.why;
+const lostNames = { one_pick_not_shared: "One picked a star the other couldn’t see", both_shared_but_different: "Both picked shared stars, but different ones", neither_pick_shared: "Neither pick was shared" };
+
+function room() {
+  const svg = $("room"), w = svg.parentElement.clientWidth, narrow = w < 560, label = narrow ? 0 : 214, row = narrow ? 64 : 50;
+  const rows = [["Board facts", y3.facts, "Simple facts about the board, no AI"], ["Facts + bigger AI", y3.with_ai, "Board facts with the bigger AI added"],
+    ["Best possible", y3.best, `Estimate, if people vary like the AI does (${y3.extra_variation} on the log-odds scale)`]];
+  const top = 44, h = top + rows.length * row + 30, lo = 0.64, hi = 0.74;
+  const x = (v) => label + 8 + ((v - lo) / (hi - lo)) * (w - label - 24);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.replaceChildren();
+  el("line", { class: "goal", x1: x(y3.bar), x2: x(y3.bar), y1: top - 12, y2: h - 26 }, svg);
+  text(svg, x(y3.bar), top - 20, "My bar", "goal-text", "middle");
+  for (const v of [0.65, 0.7]) text(svg, x(v), h - 6, v.toFixed(2), "tick", "middle");
+  const marks = rows.map(([name, v, say], i) => {
+    const cy = top + row * i + (narrow ? 44 : row / 2);
+    text(svg, 0, narrow ? cy - 18 : cy + 5, name, "name");
+    el("line", { class: "range", x1: x(y3.facts), x2: x(v), y1: cy, y2: cy }, svg);
+    const mark = el("circle", { class: "point", cx: x(v), cy, r: 6 }, svg);
+    text(svg, x(v) + 12, cy + 5, (i === 2 ? "about " : "") + v.toFixed(3), "tick halo");
+    return { hit: el("rect", { class: "hit", x: 0, y: cy - row / 2, width: w, height: row }, svg), mark, x: x(v), y: cy - 8, say: `${v.toFixed(3)}. ${say}` };
+  });
+  tipFor(svg, marks);
+}
+
+function power() {
+  const svg = $("power"), w = svg.parentElement.clientWidth, h = 280, base = h - 62, top = 34;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.replaceChildren();
+  const slot = w / y3.pass.length, bar = Math.min(84, slot - 12), y = (v) => base - v * (base - top), marks = [];
+  const who = { 0.011: "4B", 0.022: "Bigger AI", 0.03: "The bar" };
+  y3.pass.forEach(([g, c], i) => {
+    const x = slot * i + (slot - bar) / 2, t = y(c);
+    const mark = el("path", { class: "bar", d: `M${x},${base} V${t + 4} Q${x},${t} ${x + 4},${t} H${x + bar - 4} Q${x + bar},${t} ${x + bar},${t + 4} V${base} Z` }, svg);
+    text(svg, x + bar / 2, t - 9, pct(c), "value", "middle");
+    text(svg, x + bar / 2, base + 22, signed(g), "tick", "middle");
+    if (who[g]) text(svg, x + bar / 2, base + 42, who[g], "tick", "middle");
+    marks.push({ hit: el("rect", { class: "hit", x: slot * i, y: 0, width: slot, height: h }, svg), mark, x: x + bar / 2, y: t - 22,
+      say: `A real gain of ${signed(g)} passes ${pct(c)} of the time` });
+  });
+  el("line", { class: "axis", x1: 0, x2: w, y1: base + 0.5, y2: base + 0.5 }, svg);
+  tipFor(svg, marks);
+}
+
+function lost() {
+  const svg = $("lost"), w = svg.parentElement.clientWidth, keys = Object.keys(lostNames), group = 92, top = 12;
+  const h = top + keys.length * group, left = 0, x = (v) => left + v * (w - 60) / 0.65;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.replaceChildren();
+  const marks = [];
+  keys.forEach((k, i) => {
+    const y0 = top + i * group;
+    text(svg, 0, y0 + 14, lostNames[k], "name");
+    [["people", "People", "bar"], ["ai", "AI", "bar ai"]].forEach(([who, name, cls], j) => {
+      const v = y3.lost[who][k], y = y0 + 26 + j * 26, wd = Math.max(2, x(v) - left);
+      const mark = el("rect", { class: cls, x: left, y, width: wd, height: 20, rx: 4 }, svg);
+      text(svg, left + wd + 8, y + 15, `${name} ${pct(v)}`, "tick");
+      marks.push({ hit: el("rect", { class: "hit", x: 0, y: y - 3, width: w, height: 26 }, svg), mark, x: left + wd / 2, y: y - 4,
+        say: `${name}: ${(v * 100).toFixed(1)}% of lost games` });
+    });
+  });
+  tipFor(svg, marks);
+}
+
+table("room-table", ["", "Score"], [["Board facts", y3.facts.toFixed(3)], ["Facts + bigger AI", y3.with_ai.toFixed(3)], ["My bar", y3.bar.toFixed(3)], ["Best possible (estimate)", y3.best.toFixed(3)]]);
+table("power-table", ["Real gain", "Chance to pass"], y3.pass.map(([g, c]) => [signed(g), pct(c)]));
+table("lost-table", ["Lost games where…", "People", "Bigger AI"], Object.entries(lostNames).map(([k, n]) => [n, pct(y3.lost.people[k]), pct(y3.lost.ai[k])]));
+$("why-best").textContent = y3.best.toFixed(2);
 table("fifths-table", ["Boards, by AI losses", "People who failed"], r.fifths.map((v, i) => [["Safest fifth", "Second", "Middle", "Fourth", "Riskiest fifth"][i], `${(v * 100).toFixed(1)}%`]));
 table("gains-table", ["AI", "Boards", "AI wins", "Score alone", "Help added", "Likely range"],
   r.tries.map((t) => [t.name, t.boards, pct(t.wins), t.alone.toFixed(3), signed(t.gain[0]), `${signed(t.gain[1])} to ${signed(t.gain[2])}`]));
@@ -103,7 +171,7 @@ table("climb-table", ["Games per board", "Score"], r.games_per_board.map(([k, v]
 let last = 0;
 new ResizeObserver(([e]) => {
   const w = Math.round(e.contentRect.width);
-  if (w && w !== last) { last = w; fifths(); gains(); climb(); }
+  if (w && w !== last) { last = w; fifths(); gains(); climb(); room(); power(); lost(); }
 }).observe($("found"));
 $("site-games").textContent = r.site.games.toLocaleString("en-US");
 $("site-boards").textContent = r.site.boards;

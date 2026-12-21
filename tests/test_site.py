@@ -41,3 +41,11 @@ def test_every_sky_is_complete_and_adds_up():
 def test_chats_hold_no_links_numbers_or_contact_details():
     said = [what for b in SKIES for g in b["games"] for _, what in g["e"] if isinstance(what, str)]
     assert said and not [m for m in said if re.search(r"@|http|www\.|\d{5,}|\bmy name\b", m, re.I)]
+
+
+def test_why_it_misses_matches_experiment_009():
+    why, r = SITE["why"], json.loads((ROOT / "experiments/009-why-it-misses/result.json").read_text())
+    like_ai = r["ai_world"]["14B"]["extra_variation_facts_miss"]
+    assert why["best"] == next(p["ceiling_auc"] for p in r["people_simulated"] if p["extra_variation"] == like_ai)
+    assert why["lost"]["ai"] == r["loss_types"]["14B"] and why["lost"]["people"] == r["loss_types"]["people"]
+    assert why["facts"] < why["with_ai"] < why["bar"] < why["best"]

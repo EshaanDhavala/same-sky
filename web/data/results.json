@@ -108,5 +108,46 @@
    "alone": 0.695,
    "wins": 0.486
   }
- ]
+ ],
+ "why": {
+  "facts": 0.667,
+  "with_ai": 0.688,
+  "bar": 0.697,
+  "best": 0.712,
+  "extra_variation": 0.55,
+  "pass": [
+   [
+    0.011,
+    0.07
+   ],
+   [
+    0.022,
+    0.27
+   ],
+   [
+    0.03,
+    0.5
+   ],
+   [
+    0.04,
+    0.78
+   ],
+   [
+    0.05,
+    0.94
+   ]
+  ],
+  "lost": {
+   "people": {
+    "both_shared_but_different": 0.256,
+    "one_pick_not_shared": 0.593,
+    "neither_pick_shared": 0.151
+   },
+   "ai": {
+    "both_shared_but_different": 0.389,
+    "one_pick_not_shared": 0.475,
+    "neither_pick_shared": 0.136
+   }
+  }
+ }
 }

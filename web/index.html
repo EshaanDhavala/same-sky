@@ -104,6 +104,49 @@
   </div>
 </section>
 
+<section class="found why" id="why">
+  <header>
+    <h2>Why it misses</h2>
+    <p class="lead">Three things stack up. None of them is that the AI learned nothing.</p>
+  </header>
+  <div class="chart-block">
+    <div class="words">
+      <h3>There was little room to begin with</h3>
+      <p>Each board was played by one pair of people, so whether they failed is partly luck. Even a perfect predictor couldn’t call every board.</p>
+      <p>I can’t measure people’s luck directly, but I can measure the AI’s, because it played every board 50 times. If people vary from board to board the way the AI does, the best possible score is about <span id="why-best">0.71</span>. My bar sat just below it.</p>
+    </div>
+    <figure>
+      <div class="plot"><svg id="room" role="img" aria-label="Board facts score 0.667, board facts plus the bigger AI 0.688, my bar 0.697, and the best possible score about 0.71"></svg><div class="tip" hidden></div></div>
+      <figcaption>Score on 774 practice boards. The best possible score is an estimate.</figcaption>
+      <details id="room-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+  <div class="chart-block">
+    <div class="words">
+      <h3>The test was too small to see a gain that size</h3>
+      <p>With 774 boards, luck alone moves the result a lot. If the bigger AI’s real gain is +0.022, it clears my bar only about 1 time in 4.</p>
+      <p>Even an AI whose real gain is exactly the bar would pass only half the time.</p>
+    </div>
+    <figure>
+      <div class="plot"><svg id="power" role="img" aria-label="Chance to pass the bar by real gain: 7, 27, 50, 78 and 94 percent for gains of 0.011, 0.022, 0.03, 0.04 and 0.05"></svg><div class="tip" hidden></div></div>
+      <figcaption>Chance to pass, if an AI’s real gain over board facts were this size.</figcaption>
+      <details id="power-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+  <div class="chart-block">
+    <div class="words">
+      <h3>The AI loses in a different way</h3>
+      <p>When people lose, one of them usually picked a star the other couldn’t see. They were confused about which part of the sky they share.</p>
+      <p>The AI more often finds the shared part, then the two pick different stars in it. Training on human chats didn’t change that, and neither did a bigger model.</p>
+    </div>
+    <figure>
+      <div class="plot"><svg id="lost" role="img" aria-label="How lost games ended, people against the bigger AI"></svg><div class="tip" hidden></div></div>
+      <figcaption>How lost games ended, on the same 774 boards.</figcaption>
+      <details id="lost-table"><summary>Show the numbers</summary></details>
+    </figure>
+  </div>
+</section>
+
 <section class="skies" id="skies">
   <header>
     <h2>Every sky, by how often the AI lost</h2>
