@@ -1,0 +1,107 @@
+{
+  "boards": 774,
+  "human_fail_rate": 0.222,
+  "facts_auc": 0.667,
+  "ai_world": {
+    "4B": {
+      "ai_loss_rate": 0.507,
+      "ceiling_auc": 0.659,
+      "facts_auc_trained_on_people": 0.627,
+      "facts_auc_fit_to_this_ai": 0.631,
+      "share_of_room_facts_cover": 0.82,
+      "extra_variation_facts_miss": 0.5
+    },
+    "14B": {
+      "ai_loss_rate": 0.513,
+      "ceiling_auc": 0.674,
+      "facts_auc_trained_on_people": 0.63,
+      "facts_auc_fit_to_this_ai": 0.627,
+      "share_of_room_facts_cover": 0.73,
+      "extra_variation_facts_miss": 0.55
+    }
+  },
+  "people_simulated": [
+    {
+      "extra_variation": 0.0,
+      "ceiling_auc": 0.665,
+      "facts_auc": 0.665,
+      "room_above_facts": 0.0,
+      "perfect_predictor_passes_bar": 0.0
+    },
+    {
+      "extra_variation": 0.5,
+      "ceiling_auc": 0.71,
+      "facts_auc": 0.668,
+      "room_above_facts": 0.043,
+      "perfect_predictor_passes_bar": 0.77
+    },
+    {
+      "extra_variation": 0.55,
+      "ceiling_auc": 0.712,
+      "facts_auc": 0.665,
+      "room_above_facts": 0.047,
+      "perfect_predictor_passes_bar": 0.86
+    },
+    {
+      "extra_variation": 1.0,
+      "ceiling_auc": 0.786,
+      "facts_auc": 0.673,
+      "room_above_facts": 0.113,
+      "perfect_predictor_passes_bar": 1.0
+    },
+    {
+      "extra_variation": 1.5,
+      "ceiling_auc": 0.84,
+      "facts_auc": 0.666,
+      "room_above_facts": 0.175,
+      "perfect_predictor_passes_bar": 1.0
+    },
+    {
+      "extra_variation": 2.0,
+      "ceiling_auc": 0.886,
+      "facts_auc": 0.666,
+      "room_above_facts": 0.219,
+      "perfect_predictor_passes_bar": 1.0
+    }
+  ],
+  "chance_to_pass_if_true_gain_is": {
+    "+0.011": 0.07,
+    "+0.022": 0.27,
+    "+0.030": 0.5,
+    "+0.040": 0.78,
+    "+0.050": 0.94
+  },
+  "loss_types": {
+    "people": {
+      "both_shared_but_different": 0.256,
+      "one_pick_not_shared": 0.593,
+      "neither_pick_shared": 0.151
+    },
+    "4B": {
+      "both_shared_but_different": 0.381,
+      "one_pick_not_shared": 0.477,
+      "neither_pick_shared": 0.142
+    },
+    "14B": {
+      "both_shared_but_different": 0.389,
+      "one_pick_not_shared": 0.475,
+      "neither_pick_shared": 0.136
+    }
+  },
+  "ai_alone_auc_by_games_per_board": {
+    "4B": {
+      "1": 0.552,
+      "5": 0.601,
+      "10": 0.629,
+      "25": 0.656,
+      "50": 0.667
+    },
+    "14B": {
+      "1": 0.557,
+      "5": 0.62,
+      "10": 0.645,
+      "25": 0.673,
+      "50": 0.683
+    }
+  }
+}
