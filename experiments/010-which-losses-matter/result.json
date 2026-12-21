@@ -1,0 +1,64 @@
+{
+  "boards": 774,
+  "facts_auc": 0.667,
+  "ai": {
+    "4B": {
+      "all_losses": {
+        "share_of_games": 0.507,
+        "alone_auc": 0.667,
+        "gain_and_95": [
+          0.011,
+          -0.008,
+          0.031
+        ]
+      },
+      "confused_about_shared": {
+        "share_of_games": 0.314,
+        "alone_auc": 0.674,
+        "gain_and_95": [
+          0.009,
+          -0.007,
+          0.026
+        ]
+      },
+      "same_area_other_star": {
+        "share_of_games": 0.193,
+        "alone_auc": 0.435,
+        "gain_and_95": [
+          -0.005,
+          -0.007,
+          -0.004
+        ]
+      }
+    },
+    "14B": {
+      "all_losses": {
+        "share_of_games": 0.513,
+        "alone_auc": 0.683,
+        "gain_and_95": [
+          0.022,
+          -0.004,
+          0.047
+        ]
+      },
+      "confused_about_shared": {
+        "share_of_games": 0.314,
+        "alone_auc": 0.681,
+        "gain_and_95": [
+          0.016,
+          -0.004,
+          0.037
+        ]
+      },
+      "same_area_other_star": {
+        "share_of_games": 0.199,
+        "alone_auc": 0.435,
+        "gain_and_95": [
+          -0.005,
+          -0.009,
+          -0.001
+        ]
+      }
+    }
+  }
+}

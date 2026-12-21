@@ -17,6 +17,7 @@ AUC, with the 95% interval above zero.
   predict human failure: 0.695 (0.651 to 0.736). Done. The other half, `test-b`, is still locked.
 - **008, bigger AI (Qwen3 14B):** a miss on dev, gain +0.022 (-0.004 to +0.047). Done.
 - **009, why it misses:** little room, a small test, and a different way of losing. Done.
+- **010, which losses matter:** the AI's own kind of loss points the wrong way, but dropping it does not help. Done.
 - **Public site:** https://eshaandhavala.github.io/same-sky/ with a playable puzzle, a two-player mode, the result and 400
   skies. Its games are the Kaggle run `show`: 20,000 games by `tuned-v2` on our own boards, seeds 3000-3399.
   Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
@@ -27,8 +28,10 @@ Nothing. 8.6 free GPU hours left this week; they reset 2026-12-26.
 ## Next: the project is now "why doesn't this work?" (owner's choice, 2026-12-21)
 - **009 done:** little room above board facts (people's ceiling about 0.71 if they vary like the AI), a test too small to
   see a gain that size, and a different way of losing. See `experiments/009-why-it-misses/README.md`.
-- Next ideas, all free: put 009 on the site; check whether the AI's different way of losing explains which boards it gets
-  wrong; ask whether a smarter combination of AI and facts helps. No new model versions on the dev boards.
+- **010 done (a look):** the AI's own kind of loss happens on boards people find easy (AUC 0.435), but counting only
+  people-like losses does not raise the gain. 009 is on the site as "Why it misses".
+- Next ideas, all free: a plain write-up of the whole project (what we tried, what we learned) for the README and
+  portfolio. No new model versions on the dev boards.
 - Optional later, needs the owner: phase 4 with real players on new boards, which also measures people's true variation.
 
 ## Ask the owner before

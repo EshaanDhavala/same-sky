@@ -30,6 +30,11 @@ Rerun: `python experiments/009-why-it-misses/run.py`
 - **The AI loses differently.** 39% of its losses are both players picking different shared stars (people 26%); 48% are
   one pick the other can't see (people 59%). The 14B is the same as the 4B here.
 
+## Which AI losses line up with people's (dev boards, 2026-12-21, experiment 010, a look)
+Rerun: `python experiments/010-which-losses-matter/run.py`
+- The AI's own kind of loss (both pick shared stars, but different ones) happens on boards people find easier: AUC 0.435
+  for both AIs. Counting only people-like losses does not raise the gain (14B: +0.016 against +0.022 for all losses).
+
 ## A bigger AI, Qwen3 14B (dev boards, 2026-12-20, experiment 008)
 - **A miss.** Adding it to board features gains +0.022 AUC (95% -0.004 to +0.047). The 4B gained +0.011.
 - Alone it scores 0.683 (4B: 0.667). It wins 49% of games, like the 4B. 50 games on each of 774 boards.
