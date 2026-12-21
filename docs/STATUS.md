@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-20, 12:30am. Update this file at the end of every work session.
+Last updated 2026-12-21, morning.
 
 ## Where we are
 Phase 3 of `PLAN.md`: make the AI fail like a person. The bar: adding AI risk to board features gains at least 0.03
@@ -16,6 +16,7 @@ AUC, with the 95% interval above zero.
 - **007, locked test, first half (737 boards):** misses the main bar, gain +0.020 (-0.004 to +0.044). But the AI alone does
   predict human failure: 0.695 (0.651 to 0.736). Done. The other half, `test-b`, is still locked.
 - **008, bigger AI (Qwen3 14B):** a miss on dev, gain +0.022 (-0.004 to +0.047). Done.
+- **009, why it misses:** little room, a small test, and a different way of losing. Done.
 - **Public site:** https://eshaandhavala.github.io/same-sky/ with a playable puzzle, a two-player mode, the result and 400
   skies. Its games are the Kaggle run `show`: 20,000 games by `tuned-v2` on our own boards, seeds 3000-3399.
   Rebuild with `python web/build_data.py show 3000`. Pushing a change in `web/` to main updates the site.
@@ -23,11 +24,12 @@ AUC, with the 95% interval above zero.
 ## Running now
 Nothing. 8.6 free GPU hours left this week; they reset 2026-12-26.
 
-## Next: decide the direction with the owner
-- **008, the bigger AI (Qwen3 14B), 50 games a board on dev:** a miss. Gain +0.022 (-0.004 to +0.047); alone 0.683 (4B:
-  0.667). By the rules written before it, no more model versions on these boards and `test-b` stays locked.
-- Options to bring to the owner: (1) a truly different idea, not a bigger model; (2) make "why doesn't this work?" the
-  project, starting from 006; (3) phase 4 with real players on new boards, which needs the owner's OK for contacting people.
+## Next: the project is now "why doesn't this work?" (owner's choice, 2026-12-21)
+- **009 done:** little room above board facts (people's ceiling about 0.71 if they vary like the AI), a test too small to
+  see a gain that size, and a different way of losing. See `experiments/009-why-it-misses/README.md`.
+- Next ideas, all free: put 009 on the site; check whether the AI's different way of losing explains which boards it gets
+  wrong; ask whether a smarter combination of AI and facts helps. No new model versions on the dev boards.
+- Optional later, needs the owner: phase 4 with real players on new boards, which also measures people's true variation.
 
 ## Ask the owner before
 Spending money or using a new API key, opening the locked test boards, contacting anyone, publishing the trained

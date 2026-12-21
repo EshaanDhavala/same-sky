@@ -55,6 +55,11 @@ website is one I generated, and every chat there was written by the AI.
 
 ## Status
 
+**Why it misses (experiment 009).** With one human game a board, even a perfect predictor could add only about +0.045
+over board facts, if people vary like the AI does. The AI got about half of that, and with 774 boards a real gain that
+size passes the +0.03 bar only about 1 time in 4. The AI also loses differently from people: it more often finds the
+shared stars but picks a different one.
+
 The first locked test is done. A bigger AI (Qwen3 14B) did a little better on the practice boards, but also missed the
 bar: +0.022 (95% -0.004 to +0.047). That was the last model I planned to try, so the other 734 locked boards stay
 locked while I decide what to do next. The whole project has cost $0 so far.

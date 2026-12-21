@@ -52,7 +52,8 @@ For people (simulated, assuming their extra variation is like the AI's):
 
 At the AI's level of variation (0.5-0.55), people's ceiling is about 0.71 and the room is about +0.045. If people are
 more unpredictable than the AI, there is more room, and the AI is leaving more on the table. We cannot tell which from one
-game a board. That is the main limit of this estimate.
+game a board. That is the main limit of this estimate. Rerunning with two other random seeds gave extra variation of
+0.47-0.56, a ceiling of 0.707-0.717, and a perfect predictor passing 68-93% of the time.
 
 **2. Could the test have seen it?** With 774 boards, our 95% interval on a gain is about ±0.026 wide. A real gain of:
 

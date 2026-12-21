@@ -45,3 +45,5 @@
 28. **The bigger AI's batches run in two halves.** The first full training ran out of GPU memory at step 150 of 2,144. Each
     batch of 4 now runs as two pieces of 2, weighted so the update is the same as before, so the rules in 008 still hold.
     A test on the 240 longest chats peaked at 14.2 of 14.6 GB without failing.
+29. **The project is now "why doesn't this work?"** The owner chose this on 2026-12-21 after the bigger AI also missed.
+    We keep the original bar and results as they are, and explain them instead of trying more models.

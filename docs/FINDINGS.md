@@ -19,6 +19,17 @@ Rerun: `python3 checks/photobook_check.py`
 - Difficulty first looked very consistent across pairs (split-half 0.94). That was mostly the effect above.
   Inside each group it drops to 0.25-0.30, too weak for predicting difficulty puzzle by puzzle.
 
+## Why the AI misses (dev boards, 2026-12-21, experiment 009)
+Rerun: `python experiments/009-why-it-misses/run.py`
+- **Little room above board facts.** One game a board is a coin flip. In the AI's own games, where we know each board's
+  true chance, even a perfect prediction scores only 0.66-0.67, and board facts already cover 73-82% of the room.
+- **For people (simulated, assuming they vary like the AI):** the best possible AUC is about 0.71, so the room above board
+  facts is about +0.045. Our best AI got +0.022, about half of it.
+- **The test was too small for a gain that size.** With 774 boards, a real gain of +0.022 passes our bar 27% of the time,
+  and a real +0.03 only 50%.
+- **The AI loses differently.** 39% of its losses are both players picking different shared stars (people 26%); 48% are
+  one pick the other can't see (people 59%). The 14B is the same as the 4B here.
+
 ## A bigger AI, Qwen3 14B (dev boards, 2026-12-20, experiment 008)
 - **A miss.** Adding it to board features gains +0.022 AUC (95% -0.004 to +0.047). The 4B gained +0.011.
 - Alone it scores 0.683 (4B: 0.667). It wins 49% of games, like the 4B. 50 games on each of 774 boards.
