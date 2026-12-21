@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-21, morning.
+Last updated 2026-12-21, afternoon.
 
 ## Where we are
 Phase 3 of `PLAN.md`: make the AI fail like a person. The bar: adding AI risk to board features gains at least 0.03
@@ -30,8 +30,9 @@ Nothing. 8.6 free GPU hours left this week; they reset 2026-12-26.
   see a gain that size, and a different way of losing. See `experiments/009-why-it-misses/README.md`.
 - **010 done (a look):** the AI's own kind of loss happens on boards people find easy (AUC 0.435), but counting only
   people-like losses does not raise the gain. 009 is on the site as "Why it misses".
-- Next ideas, all free: a plain write-up of the whole project (what we tried, what we learned) for the README and
-  portfolio. No new model versions on the dev boards.
+- README, site and portfolio now lead with "why it misses". No new model versions on the dev boards.
+- Open ideas for the owner: (1) a real-player test on new skies, the only way to measure people's own board-to-board
+  variation (needs consent, recruiting, and a way to save games); (2) a short paper-style write-up of 009.
 - Optional later, needs the owner: phase 4 with real players on new boards, which also measures people's true variation.
 
 ## Ask the owner before

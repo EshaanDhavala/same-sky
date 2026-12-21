@@ -15,8 +15,13 @@ Tested once on 737 locked boards the AI had never seen, 50 games each, with the 
   the fifth it found riskiest. AUC 0.695 (95% 0.651 to 0.736), where 0.5 is guessing.
 - **It missed the bar I set.** Simple facts about a board, like how many stars both players share, already score 0.682.
   Adding the AI to them gained +0.020 (95% -0.004 to +0.044). I needed +0.03 with the whole interval above zero.
+  A 3x bigger model (Qwen3 14B) did a little better on practice boards, +0.022, and also missed.
+- **Why it misses.** Each board was played by one pair of people, so its outcome is partly luck. If people vary like
+  the AI does, even a perfect predictor could add only about +0.045 over board facts, and with 774 boards a real gain
+  of +0.022 passes my bar about 1 time in 4. The AI also loses differently: it more often finds the shared stars, then
+  picks a different one.
 
-[Full result](experiments/007-locked-test-a/README.md) · [Everything measured so far](docs/FINDINGS.md), misses included
+[Locked test](experiments/007-locked-test-a/README.md) · [Why it misses](experiments/009-why-it-misses/README.md) · [Everything measured so far](docs/FINDINGS.md), misses included
 
 ## The puzzle
 
@@ -55,11 +60,6 @@ website is one I generated, and every chat there was written by the AI.
 
 ## Status
 
-**Why it misses (experiment 009).** With one human game a board, even a perfect predictor could add only about +0.045
-over board facts, if people vary like the AI does. The AI got about half of that, and with 774 boards a real gain that
-size passes the +0.03 bar only about 1 time in 4. The AI also loses differently from people: it more often finds the
-shared stars but picks a different one.
-
-The first locked test is done. A bigger AI (Qwen3 14B) did a little better on the practice boards, but also missed the
-bar: +0.022 (95% -0.004 to +0.047). That was the last model I planned to try, so the other 734 locked boards stay
-locked while I decide what to do next. The whole project has cost $0 so far.
+The project is now about why this doesn't work, using the data I already have. A bigger AI was the last model I planned
+to try, so the other 734 locked boards stay locked. A test with real players on new skies would measure how much
+people's luck varies, which is the biggest unknown left. The whole project has cost $0 so far.
